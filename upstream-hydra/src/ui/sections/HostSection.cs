@@ -38,6 +38,8 @@ namespace HydraMenu.ui.sections
 
 			Controls.FeatureToggle(ModuleManager.banMidGame, "Be able to ban players mid-game");
 			Controls.FeatureToggle(ModuleManager.extendLobbyTimer, "Extend Lobby Timer");
+			Controls.FeatureToggle(ModuleManager.skipMeeting, "Skip Meeting (end current meeting, host)");
+			Controls.FeatureToggle(ModuleManager.noOptionsLimits, "No Options Limits (push settings past the maximums)");
 
 			Controls.FeatureToggle(ModuleManager.flipSkeld, "Use Flipped Skeld Map");
 

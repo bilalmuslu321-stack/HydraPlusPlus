@@ -13,6 +13,7 @@ namespace HydraMenu.ui.sections
 		{
 			GUILayout.Label("Version Spoofer:");
 			Controls.FeatureToggle(ModuleManager.spoofVersion, "Enable Version Spoofing");
+			Controls.FeatureToggle(ModuleManager.spoofAprilFoolsDate, "Spoof April Fools Date (year-round Fools content)");
 
 			GUILayout.Label($"Spoofed Version: {GameAssets.BroadcastVersions[ModuleManager.spoofVersion.SpoofedVersion]} ({ModuleManager.spoofVersion.SpoofedVersion})");
 			ModuleManager.spoofVersion.SpoofedVersion = Controls.HorizontalListSlider(GameAssets.BroadcastVersions, ModuleManager.spoofVersion.SpoofedVersion);

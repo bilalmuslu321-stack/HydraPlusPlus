@@ -73,6 +73,20 @@ namespace HydraMenu.ui.sections
 			{
 				Controls.DrawButtonCell(doors, HandleCloseDoor, 2);
 			}
+
+			GUILayout.Space(5);
+			GUILayout.Label("Sabotage Toggles:");
+			Controls.FeatureToggle(ModuleManager.voteDuringDiscussion, "Vote During Discussion");
+			Controls.FeatureToggle(ModuleManager.unfixableLights, "Unfixable Lights");
+			Controls.FeatureToggle(ModuleManager.unfixableComms, "Unfixable Comms");
+			Controls.FeatureToggle(ModuleManager.autoMovingSwitches, "Auto Moving Switches (lights never fixed)");
+			Controls.FeatureToggle(ModuleManager.autoFixCriticalSabotages, "Auto-Fix Critical Sabotages");
+			Controls.FeatureToggle(ModuleManager.customSabotageTimer, "Custom Sabotage Timer (host)");
+			GUILayout.Label($"  Timer: {ModuleManager.customSabotageTimer.Seconds:F0}s");
+			ModuleManager.customSabotageTimer.Seconds = GUILayout.HorizontalSlider(ModuleManager.customSabotageTimer.Seconds, 5f, 120f);
+			Controls.FeatureToggle(ModuleManager.ventRange, "Vent Interaction Range");
+			GUILayout.Label($"  Range multiplier: {ModuleManager.ventRange.Multiplier:F1}x");
+			ModuleManager.ventRange.Multiplier = GUILayout.HorizontalSlider(ModuleManager.ventRange.Multiplier, 1f, 10f);
 		}
 
 		private void HandleSabotage(SystemTypes system)
