@@ -1,6 +1,7 @@
 ﻿using BepInEx.Unity.IL2CPP.Utils.Collections;
 using HydraMenu.assets;
 using HydraMenu.modules;
+using HydraMenu.modules.troll;
 using HydraMenu.network;
 using System;
 using System.Collections;
@@ -34,6 +35,31 @@ namespace HydraMenu.ui.sections
 			Controls.FeatureToggle(ModuleManager.disableSabotages, "Disable Sabotages");
 			Controls.FeatureToggle(ModuleManager.disableVents, "Disable Vents");
 			Controls.FeatureToggle(Hydra.routines.glitterBomb, "Glitterbomb");
+			Controls.FeatureToggle(ModuleManager.killAllCrew, "Kill All Crew");
+			Controls.FeatureToggle(ModuleManager.killAllImps, "Kill All Impostors");
+			Controls.FeatureToggle(ModuleManager.doorSpam, "Door Spam");
+			ModuleManager.doorSpam.Close = GUILayout.Toggle(ModuleManager.doorSpam.Close, "  Close instead of open");
+			Controls.FeatureToggle(ModuleManager.mushroomMixup, "Mushroom Mixup (Fungle)");
+			Controls.FeatureToggle(ModuleManager.triggerAllSpores, "Trigger All Spores (Fungle)");
+			Controls.FeatureToggle(ModuleManager.platformTroller, "Platform Troller (Airship, host)");
+			GUILayout.Label($"  Flip delay: {ModuleManager.platformTroller.FlipDelay:F2}s");
+			ModuleManager.platformTroller.FlipDelay = GUILayout.HorizontalSlider(ModuleManager.platformTroller.FlipDelay, 0.1f, 2f);
+			Controls.FeatureToggle(ModuleManager.shapeshiftSpam, "Shapeshift Spam (host)");
+			GUILayout.Space(5);
+			Controls.FeatureToggle(ModuleManager.roomLock, "Room Lock/Block (everyone but you)");
+			ModuleManager.roomLock.BlockMode = GUILayout.Toggle(ModuleManager.roomLock.BlockMode, "  Block mode (keep out instead of trapped in)");
+			ModuleManager.roomLock.ExcludeSelf = GUILayout.Toggle(ModuleManager.roomLock.ExcludeSelf, "  Exclude yourself");
+			var roomLockRooms = ModuleManager.roomLock.GetRooms();
+			if(roomLockRooms.Count > 0)
+			{
+				GUILayout.Label($"  Room: {RoomLock.RoomName(ModuleManager.roomLock.room)}");
+				ModuleManager.roomLock.room = Controls.HorizontalListSlider(roomLockRooms, ModuleManager.roomLock.room);
+			}
+			Controls.FeatureToggle(ModuleManager.jailVent, "Jail Vent (everyone but you)");
+			GUILayout.Label($"  Delay: {ModuleManager.jailVent.Delay:F2}s");
+			ModuleManager.jailVent.Delay = GUILayout.HorizontalSlider(ModuleManager.jailVent.Delay, 0.1f, 5f);
+			ModuleManager.jailVent.RandomRoom = GUILayout.Toggle(ModuleManager.jailVent.RandomRoom, "  Random jail room");
+			ModuleManager.jailVent.ExcludeSelf = GUILayout.Toggle(ModuleManager.jailVent.ExcludeSelf, "  Exclude yourself");
 
 			if(!hasAnticheat)
 			{

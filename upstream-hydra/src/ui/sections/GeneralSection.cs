@@ -13,6 +13,10 @@ namespace HydraMenu.ui.sections
 
 			Controls.FeatureToggle(ModuleManager.autoRejoinGame, "Automatically rejoin lobby after game end");
 			Controls.FeatureToggle(ModuleManager.chatLogger, "Log chat messages to console");
+			Controls.FeatureToggle(ModuleManager.openDoorsOnUse, "Auto-Open Doors On Use");
+			Controls.FeatureToggle(ModuleManager.freeCosmetics, "Free Cosmetics (own all)");
+			Controls.FeatureToggle(ModuleManager.unlockAchievements, "Unlock All Achievements");
+			Controls.FeatureToggle(ModuleManager.lobbyTimerEstimate, "Lobby Close Timer Estimate");
 
 			if(GUILayout.Button("Clear Notifications"))
 			{

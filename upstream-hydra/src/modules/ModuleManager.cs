@@ -1,4 +1,9 @@
-﻿using HydraMenu.modules.host;
+using HydraMenu.features;
+using HydraMenu.modules.chat;
+using HydraMenu.modules.esp;
+using HydraMenu.modules.logging;
+using HydraMenu.modules.sabotage;
+using HydraMenu.modules.host;
 using HydraMenu.modules.misc;
 using HydraMenu.modules.protections;
 using HydraMenu.modules.roles;
@@ -92,6 +97,127 @@ namespace HydraMenu.modules
 		public static SkipShhhAnimation skipShhhAnimation = new SkipShhhAnimation();
 		public static SpectatePlayer spectatePlayer = new SpectatePlayer();
 
+
+		// Host (new)
+		public static AntiBot antiBot = new AntiBot();
+		public static NoOptionsLimits noOptionsLimits = new NoOptionsLimits();
+		public static SkipMeeting skipMeeting = new SkipMeeting();
+
+		// Misc (new)
+		public static FreeCosmetics freeCosmetics = new FreeCosmetics();
+		public static LobbyTimerEstimate lobbyTimerEstimate = new LobbyTimerEstimate();
+		public static OpenDoorsOnUse openDoorsOnUse = new OpenDoorsOnUse();
+		public static UnlockAchievements unlockAchievements = new UnlockAchievements();
+
+		// Spoofer (new)
+		public static SpoofAprilFoolsDate spoofAprilFoolsDate = new SpoofAprilFoolsDate();
+
+		// Roles (new)
+		public static EndlessBattery endlessBattery = new EndlessBattery();
+		public static EndlessShapeshiftDuration endlessShapeshiftDuration = new EndlessShapeshiftDuration();
+		public static EndlessTracking endlessTracking = new EndlessTracking();
+		public static EndlessVentTime endlessVentTime = new EndlessVentTime();
+		public static IgnoreImpostorTargets ignoreImpostorTargets = new IgnoreImpostorTargets();
+		public static ImpostorTasks impostorTasks = new ImpostorTasks();
+		public static InfiniteMessageRange infiniteMessageRange = new InfiniteMessageRange();
+		public static InfiniteProtectRange infiniteProtectRange = new InfiniteProtectRange();
+		public static InterrogateReach interrogateReach = new InterrogateReach();
+		public static JudgeImmune judgeImmune = new JudgeImmune();
+		public static JudgeNoTasks judgeNoTasks = new JudgeNoTasks();
+		public static KillAnyone killAnyone = new KillAnyone();
+		public static KillReach killReach = new KillReach();
+		public static NoInterrogateCooldown noInterrogateCooldown = new NoInterrogateCooldown();
+		public static NoProtectCooldown noProtectCooldown = new NoProtectCooldown();
+		public static NoShapeshiftCooldown noShapeshiftCooldown = new NoShapeshiftCooldown();
+		public static NoTrackingCooldown noTrackingCooldown = new NoTrackingCooldown();
+		public static NoTrackingDelay noTrackingDelay = new NoTrackingDelay();
+		public static NoVentCooldown noVentCooldown = new NoVentCooldown();
+		public static NoVitalsCooldown noVitalsCooldown = new NoVitalsCooldown();
+		public static PhantomVanish phantomVanish = new PhantomVanish();
+		public static ShowTasksMenu showTasksMenu = new ShowTasksMenu();
+		public static TrackReach trackReach = new TrackReach();
+
+		// Self (new)
+		public static AutoCompleteTasks autoCompleteTasks = new AutoCompleteTasks();
+		public static CameraZoomOut cameraZoomOut = new CameraZoomOut();
+		public static ColorSniper colorSniper = new ColorSniper();
+		public static FpsUnlocker fpsUnlocker = new FpsUnlocker();
+		public static FreeCam freeCam = new FreeCam();
+		public static FreeMedbayScan freeMedbayScan = new FreeMedbayScan();
+		public static HandAnimations handAnimations = new HandAnimations();
+		public static InvertControls invertControls = new InvertControls();
+		public static Invisibility invisibility = new Invisibility();
+		public static MoonWalk moonWalk = new MoonWalk();
+		public static NoClip noClip = new NoClip();
+		public static SelfDisco selfDisco = new SelfDisco();
+		public static TeleportToCursor teleportToCursor = new TeleportToCursor();
+
+		// Troll (new)
+		public static DoorSpam doorSpam = new DoorSpam();
+		public static JailVent jailVent = new JailVent();
+		public static KillAllCrew killAllCrew = new KillAllCrew();
+		public static KillAllImps killAllImps = new KillAllImps();
+		public static MushroomMixup mushroomMixup = new MushroomMixup();
+		public static PlatformTroller platformTroller = new PlatformTroller();
+		public static RoomLock roomLock = new RoomLock();
+		public static ShapeshiftSpam shapeshiftSpam = new ShapeshiftSpam();
+		public static TriggerAllSpores triggerAllSpores = new TriggerAllSpores();
+
+		// Sabotage
+		public static AutoFixCriticalSabotages autoFixCriticalSabotages = new AutoFixCriticalSabotages();
+		public static AutoMovingSwitches autoMovingSwitches = new AutoMovingSwitches();
+		public static CustomSabotageTimer customSabotageTimer = new CustomSabotageTimer();
+		public static UnfixableComms unfixableComms = new UnfixableComms();
+		public static UnfixableLights unfixableLights = new UnfixableLights();
+		public static VentRange ventRange = new VentRange();
+		public static VoteDuringDiscussion voteDuringDiscussion = new VoteDuringDiscussion();
+
+		// Chat
+		public static ChatExtras chatExtras = new ChatExtras();
+		public static RecordChat recordChat = new RecordChat();
+		public static BypassUrlBlock bypassUrlBlock = new BypassUrlBlock();
+		public static ChatDarkMode chatDarkMode = new ChatDarkMode();
+		public static ChatSpam chatSpam = new ChatSpam();
+		public static ChatTimestamps chatTimestamps = new ChatTimestamps();
+		public static EnableChat enableChat = new EnableChat();
+		public static LowerRateLimits lowerRateLimits = new LowerRateLimits();
+		public static UnlockClipboard unlockClipboard = new UnlockClipboard();
+		public static UnlockEosFeatures unlockEosFeatures = new UnlockEosFeatures();
+		public static UnlockExtraCharacters unlockExtraCharacters = new UnlockExtraCharacters();
+
+		// ESP
+		public static AdvancedRoleCooldownEsp advancedRoleCooldownEsp = new AdvancedRoleCooldownEsp();
+		public static GaProtectCooldownEsp gaProtectCooldownEsp = new GaProtectCooldownEsp();
+		public static KillCooldownEsp killCooldownEsp = new KillCooldownEsp();
+		public static NameTagColors nameTagColors = new NameTagColors();
+		public static PlayerRadar playerRadar = new PlayerRadar();
+		public static PlayerTracers playerTracers = new PlayerTracers();
+		public static RevealVotes revealVotes = new RevealVotes();
+		public static SchizoColors schizoColors = new SchizoColors();
+		public static SeePlayerInfo seePlayerInfo = new SeePlayerInfo();
+		public static SeeRoles seeRoles = new SeeRoles();
+		public static SeeVanishedPhantom seeVanishedPhantom = new SeeVanishedPhantom();
+		public static ShowClock showClock = new ShowClock();
+		public static ShowFps showFps = new ShowFps();
+		public static ShowFriendCode showFriendCode = new ShowFriendCode();
+		public static ShowPing showPing = new ShowPing();
+		public static TaskArrows taskArrows = new TaskArrows();
+		public static VentEsp ventEsp = new VentEsp();
+		public static VisionRangeEsp visionRangeEsp = new VisionRangeEsp();
+
+		// Logging
+		public static LogDeaths logDeaths = new LogDeaths();
+		public static LogDisconnects logDisconnects = new LogDisconnects();
+		public static LogGameState logGameState = new LogGameState();
+		public static LogGuardianProtect logGuardianProtect = new LogGuardianProtect();
+		public static LogJoins logJoins = new LogJoins();
+		public static LogMeetings logMeetings = new LogMeetings();
+		public static LogSabotages logSabotages = new LogSabotages();
+		public static LogShapeshifts logShapeshifts = new LogShapeshifts();
+		public static LogTasks logTasks = new LogTasks();
+		public static LogVents logVents = new LogVents();
+		public static LogVotekicks logVotekicks = new LogVotekicks();
+		public static LogVotes logVotes = new LogVotes();
 		public readonly Module[] moduleList;
 
 		public ModuleManager()
@@ -164,7 +290,128 @@ namespace HydraMenu.modules
 				showGhosts,
 				showProtections,
 				skipShhhAnimation,
-				spectatePlayer
+				spectatePlayer,
+
+				// Host (new)
+				antiBot,
+				noOptionsLimits,
+				skipMeeting,
+
+				// Misc (new)
+				freeCosmetics,
+				lobbyTimerEstimate,
+				openDoorsOnUse,
+				unlockAchievements,
+
+				// Spoofer (new)
+				spoofAprilFoolsDate,
+
+				// Roles (new)
+				endlessBattery,
+				endlessShapeshiftDuration,
+				endlessTracking,
+				endlessVentTime,
+				ignoreImpostorTargets,
+				impostorTasks,
+				infiniteMessageRange,
+				infiniteProtectRange,
+				interrogateReach,
+				judgeImmune,
+				judgeNoTasks,
+				killAnyone,
+				killReach,
+				noInterrogateCooldown,
+				noProtectCooldown,
+				noShapeshiftCooldown,
+				noTrackingCooldown,
+				noTrackingDelay,
+				noVentCooldown,
+				noVitalsCooldown,
+				phantomVanish,
+				showTasksMenu,
+				trackReach,
+
+				// Self (new)
+				autoCompleteTasks,
+				cameraZoomOut,
+				colorSniper,
+				fpsUnlocker,
+				freeCam,
+				freeMedbayScan,
+				handAnimations,
+				invertControls,
+				invisibility,
+				moonWalk,
+				noClip,
+				selfDisco,
+				teleportToCursor,
+
+				// Troll (new)
+				doorSpam,
+				jailVent,
+				killAllCrew,
+				killAllImps,
+				mushroomMixup,
+				platformTroller,
+				roomLock,
+				shapeshiftSpam,
+				triggerAllSpores,
+
+				// Sabotage
+				autoFixCriticalSabotages,
+				autoMovingSwitches,
+				customSabotageTimer,
+				unfixableComms,
+				unfixableLights,
+				ventRange,
+				voteDuringDiscussion,
+
+				// Chat
+				chatExtras,
+				recordChat,
+				bypassUrlBlock,
+				chatDarkMode,
+				chatSpam,
+				chatTimestamps,
+				enableChat,
+				lowerRateLimits,
+				unlockClipboard,
+				unlockEosFeatures,
+				unlockExtraCharacters,
+
+				// ESP
+				advancedRoleCooldownEsp,
+				gaProtectCooldownEsp,
+				killCooldownEsp,
+				nameTagColors,
+				playerRadar,
+				playerTracers,
+				revealVotes,
+				schizoColors,
+				seePlayerInfo,
+				seeRoles,
+				seeVanishedPhantom,
+				showClock,
+				showFps,
+				showFriendCode,
+				showPing,
+				taskArrows,
+				ventEsp,
+				visionRangeEsp,
+
+				// Logging
+				logDeaths,
+				logDisconnects,
+				logGameState,
+				logGuardianProtect,
+				logJoins,
+				logMeetings,
+				logSabotages,
+				logShapeshifts,
+				logTasks,
+				logVents,
+				logVotekicks,
+				logVotes,
 			];
 		}
 
@@ -200,6 +447,15 @@ namespace HydraMenu.modules
 		// No idea where else to put this
 		public void Update()
 		{
+			// Per-frame ticks for enabled modules that asked for one
+			foreach(Module module in moduleList)
+			{
+				if(module.Enabled && module is IUpdatableFeature updatable)
+				{
+					updatable.OnUpdate();
+				}
+			}
+
 			// If PlayerControl::Data isn't null, then we know the player has fully loaded into the game
 			if(PlayerControl.LocalPlayer == null || PlayerControl.LocalPlayer.Data == null) return;
 

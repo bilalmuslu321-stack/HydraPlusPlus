@@ -32,6 +32,25 @@ namespace HydraMenu.ui.sections
 			Controls.FeatureToggle(ModuleManager.noZiplineCooldown, "No Zipline Cooldown");
 			Controls.FeatureToggle(ModuleManager.unlimitedMeetings, "Unlimited Meetings");
 			Controls.FeatureToggle(ModuleManager.updateStatsFreeplay, "Update Stats in Freeplay");
+			Controls.FeatureToggle(ModuleManager.invisibility, "Invisibility");
+			Controls.FeatureToggle(ModuleManager.selfDisco, "Disco (color strobe)");
+			Controls.FeatureToggle(ModuleManager.noClip, "No Clip");
+			Controls.FeatureToggle(ModuleManager.invertControls, "Invert Controls");
+			Controls.FeatureToggle(ModuleManager.moonWalk, "Moon Walk");
+			Controls.FeatureToggle(ModuleManager.teleportToCursor, "Teleport To Cursor");
+			Controls.FeatureToggle(ModuleManager.freeCam, "Free Cam");
+			Controls.FeatureToggle(ModuleManager.handAnimations, "Hand Animations");
+			Controls.FeatureToggle(ModuleManager.autoCompleteTasks, "Auto Complete Tasks");
+			Controls.FeatureToggle(ModuleManager.freeMedbayScan, "Free Medbay Scan");
+			Controls.FeatureToggle(ModuleManager.cameraZoomOut, "Camera Zoom Out");
+			GUILayout.Space(5);
+			Controls.FeatureToggle(ModuleManager.fpsUnlocker, "FPS Unlocker");
+			GUILayout.Label($"  Target FPS: {ModuleManager.fpsUnlocker.TargetFps}");
+			ModuleManager.fpsUnlocker.TargetFps = (int)GUILayout.HorizontalSlider(ModuleManager.fpsUnlocker.TargetFps, 30, 240);
+			Controls.FeatureToggle(ModuleManager.colorSniper, "Color Sniper");
+			GUILayout.Label($"  Target color: {ModuleManager.colorSniper.TargetColor}");
+			ModuleManager.colorSniper.TargetColor = (byte)GUILayout.HorizontalSlider(ModuleManager.colorSniper.TargetColor, 0, 17);
+			ModuleManager.colorSniper.LobbyOnly = GUILayout.Toggle(ModuleManager.colorSniper.LobbyOnly, "  Lobby only");
 
 			if(GUILayout.Button("Call Meeting"))
 			{
