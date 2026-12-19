@@ -48,7 +48,12 @@ Four new tabs were added: **ESP**, **Chat**, **Logging**, **Anti-Bot**. The rema
 - **General tab:** the long welcome paragraph was replaced with the project Discord invite (`https://discord.gg/S4CtykDc2`, clickable plus a "Copy Link" button), a `hydra menu plus cool` tagline, and a credit line linking the original Hydra by MrDiamond64 (`https://github.com/MrDiamond64/Hydra`).
 - **Ten UI languages:** English, Türkçe, Deutsch, Español, Français, Italiano, Português, Русский, Polski, 日本語. The selector lives on the Menu tab and translates every tab name plus the menu labels (language, notifications, apply, eject, save, load, new config, open config folder, primary colour, opacity, UI scale). English is the source language; missing keys fall back to English, and the choice is stored in the config.
 - **Secret tab:** a hidden joke tab (`Sussy`) that does nothing but fire notifications — "sussy baka text", "have fun with cybrleek", "leak GTA 7", "hydra menu plus cool", a fake sus detector, a random compliment and an optional "sussy mode" that pops a joke notification every 3 s.
-  - Unlock: click the invisible 14x14 spot in the bottom-right corner of the menu window, or press **Ctrl+Shift+S** while the menu is open. Repeating either action hides it again.
+  - Unlock (any of these, repeat to hide again):
+    - press **Ctrl+Shift+S** — works even while the menu is closed,
+    - click the faint **?** drawn in the bottom-right corner of the menu window (20x20 px, 20% alpha),
+    - click the window title five times,
+    - type **sussy** while the menu is open.
+  - The General tab shows a one-line hint pointing at the corner, and the tab lists all four triggers.
   - The unlocked state is part of the config, so it survives a restart.
 
 ### Infrastructure changes

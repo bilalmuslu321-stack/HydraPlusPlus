@@ -29,6 +29,8 @@ namespace HydraMenu.ui.sections
 			GUILayout.Label("Original Hydra by MrDiamond64:");
 			if(GUILayout.Button("github.com/MrDiamond64/Hydra")) Application.OpenURL(OriginalHydraRepo);
 			GUILayout.Label("HydraPlusPlus is a modified fork of Hydra with 101 extra features ported from Hydralum. Some of these options can be used for cheating: keep them in private lobbies and do not ruin other players' games.");
+			GUILayout.Space(5);
+			GUILayout.Label("Psst: a hidden tab hides behind the tiny ? in the bottom-right corner of this window (or Ctrl+Shift+S).");
 
 			GUILayout.Space(5);
 
