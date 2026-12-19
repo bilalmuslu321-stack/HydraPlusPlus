@@ -5,11 +5,32 @@ namespace HydraMenu.ui.sections
 {
 	internal class GeneralSection : Section
 	{
+		public const string DiscordInvite = "https://discord.gg/S4CtykDc2";
+		public const string OriginalHydraRepo = "https://github.com/MrDiamond64/Hydra";
+
 		public GeneralSection() : base("General") { }
 
 		public override void Render()
 		{
-			GUILayout.Label("Welcome to Hydra! Hydra is a utility, moderation, and a trolling menu made to enhance the Among Us playing experience. We offer quality of life features, features to goof off with a closed group of friends and have a laugh, and features to help defend your lobbies from malicious players. Much of the feature-set included falls in the trolling group, as I personally made this to use in private lobbies with my friends. I hope you (and the people you play with) too are able to have fun using Hydra to play, or to protect yourself from hackers.\n\nSince some of Hydra's features can be used for cheating, I must make this explicity clear: Hydra should not be used to impair other player's experiences. Some people may have gotten off from a long day of work or school and just want to play a chill game of Among Us. By using Hydra to destroy lobbies, you are ruining people's day and robbing them out of enjoyment. If that does not convince you enough, then you should be aware that abusing mods for malicious purposes may result in a sanction being placed on your account.");
+			GUILayout.Label("<b>hydra menu plus cool</b>");
+
+			GUILayout.Label("Discord:");
+			GUILayout.BeginHorizontal();
+			if(GUILayout.Button(DiscordInvite)) Application.OpenURL(DiscordInvite);
+			if(GUILayout.Button("Copy Link", GUILayout.Width(90)))
+			{
+				GUIUtility.systemCopyBuffer = DiscordInvite;
+				Hydra.notifications.Send("Discord", "Invite link copied to clipboard.", 5);
+			}
+			GUILayout.EndHorizontal();
+			GUILayout.Label("Join to chat, ask for help or suggest features.");
+
+			GUILayout.Space(5);
+			GUILayout.Label("Original Hydra by MrDiamond64:");
+			if(GUILayout.Button("github.com/MrDiamond64/Hydra")) Application.OpenURL(OriginalHydraRepo);
+			GUILayout.Label("HydraPlusPlus is a modified fork of Hydra with 101 extra features ported from Hydralum. Some of these options can be used for cheating: keep them in private lobbies and do not ruin other players' games.");
+
+			GUILayout.Space(5);
 
 			Controls.FeatureToggle(ModuleManager.autoRejoinGame, "Automatically rejoin lobby after game end");
 			Controls.FeatureToggle(ModuleManager.chatLogger, "Log chat messages to console");

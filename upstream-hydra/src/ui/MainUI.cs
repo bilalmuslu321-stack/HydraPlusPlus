@@ -11,6 +11,12 @@ namespace HydraMenu.ui
 		public bool visible = false;
 		public static float scale = 1.0f;
 
+		// Shown in the window header instead of the assembly name/version
+		public const string MenuTitle = "HydraPlusPlus 1.0";
+
+		// Joke tab state; unlocked by the invisible corner button or Ctrl+Shift+S
+		public static bool secretUnlocked = false;
+
 		private bool isDragging = false;
 		private Vector2 mouseDelta = new Vector2();
 
@@ -32,7 +38,7 @@ namespace HydraMenu.ui
 		}
 
 		// UI Section Pane
-		private readonly Section[] sections = { new GeneralSection(), new SelfSection(), new TrollSection(), new SabotageSection(), new HostSection(), new RolesSection(), new PlayersSection(), new MovementSection(), new VisualSection(), new ProtectionsSection(), new AnticheatSection(), new SpooferSection(), new EspSection(), new ChatSection(), new LoggingSection(), new AntiBotSection(), new MenuSection() };
+		private readonly Section[] sections = { new GeneralSection(), new SelfSection(), new TrollSection(), new SabotageSection(), new HostSection(), new RolesSection(), new PlayersSection(), new MovementSection(), new VisualSection(), new ProtectionsSection(), new AnticheatSection(), new SpooferSection(), new EspSection(), new ChatSection(), new LoggingSection(), new AntiBotSection(), new MenuSection(), new SecretSection() };
 		public byte activeTab = 0;
 
 		public static Vector2 SectionListSize
@@ -73,6 +79,9 @@ namespace HydraMenu.ui
 				visible = !visible;
 			}
 
+			// Joke notifications keep running even while the menu is closed
+			SecretSection.Tick();
+
 			// Tool to test the notifications system
 			if(Input.GetKeyDown(KeyCode.F6))
 			{
@@ -82,12 +91,18 @@ namespace HydraMenu.ui
 
 			if(!visible) return;
 
+			// Secret tab shortcut
+			if(Input.GetKey(KeyCode.LeftControl) && Input.GetKey(KeyCode.LeftShift) && Input.GetKeyDown(KeyCode.S))
+			{
+				ToggleSecretTab();
+			}
+
 			// Handle changing the current section through arrow keys
 			if(Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.DownArrow))
 			{
 				int offset = Input.GetKeyDown(KeyCode.UpArrow) ? -1 : 1;
 
-				activeTab = (byte)Math.Clamp(activeTab + offset, 0, sections.Length - 1);
+				MoveTab(offset);
 			}
 
 			if(Input.GetKeyDown(KeyCode.PageUp) || Input.GetKeyDown(KeyCode.PageDown))
@@ -110,11 +125,14 @@ namespace HydraMenu.ui
 			GUI.skin.label.fontSize = (int)(13 * scale);
 
 			// Render UI box
-			GUI.Box(new Rect(windowPosition.x, windowPosition.y, WindowSize.x, WindowSize.y), $"{MyPluginInfo.PLUGIN_NAME} - {MyPluginInfo.PLUGIN_VERSION}", Styles.MainBox);
+			GUI.Box(new Rect(windowPosition.x, windowPosition.y, WindowSize.x, WindowSize.y), MenuTitle, Styles.MainBox);
 
 			for(byte i = 0; i < sections.Length; i++)
 			{
 				Section section = sections[i];
+
+				// Hidden sections (the joke tab) stay out of the tab list until unlocked
+				if(section.Hidden) continue;
 
 				// Add the tab to the left-pane
 				RenderTab(i, section);
@@ -130,6 +148,43 @@ namespace HydraMenu.ui
 					GUILayout.EndArea();
 				}
 			}
+
+			// 14x14 invisible button in the bottom-right corner unlocks the secret tab
+			if(GUI.Button(new Rect(windowPosition.x + WindowSize.x - 16 * scale, windowPosition.y + WindowSize.y - 16 * scale, 14 * scale, 14 * scale), GUIContent.none, GUIStyle.none))
+			{
+				ToggleSecretTab();
+			}
+		}
+
+		private void MoveTab(int offset)
+		{
+			int next = activeTab;
+			for(int i = 0; i < sections.Length; i++)
+			{
+				next += offset;
+
+				if(next < 0) next = sections.Length - 1;
+				else if(next >= sections.Length) next = 0;
+
+				if(!sections[next].Hidden) break;
+			}
+
+			activeTab = (byte)next;
+		}
+
+		private void ToggleSecretTab()
+		{
+			secretUnlocked = !secretUnlocked;
+
+			// Never leave the active tab pointing at a section that is hidden again
+			if(activeTab < sections.Length && sections[activeTab].Hidden)
+			{
+				activeTab = 0;
+			}
+
+			Hydra.notifications.Send("???", secretUnlocked
+				? "Secret tab unlocked. Have fun with cybrleek."
+				: "Secret tab hidden again. Nobody saw anything.", 6);
 		}
 
 		private void HandleBoxMovement()
@@ -200,6 +255,7 @@ namespace HydraMenu.ui
 			public float MenuOpacity { get; set; }
 			public float UiScale { get; set; }
 			public bool DisableNotifications { get; set; }
+			public bool SecretUnlocked { get; set; }
 		}
 
 		public MainUIConfig GetConfigData()
@@ -211,7 +267,8 @@ namespace HydraMenu.ui
 				PrimaryColor = Styles.primaryColor,
 				MenuOpacity = Styles.menuOpacity,
 				UiScale = scale,
-				DisableNotifications = Hydra.notifications.DisableNotifications
+				DisableNotifications = Hydra.notifications.DisableNotifications,
+				SecretUnlocked = secretUnlocked
 			};
 		}
 
@@ -229,6 +286,7 @@ namespace HydraMenu.ui
 			Styles.menuOpacity = Mathf.Clamp(configData.MenuOpacity, 0.0f, 1.0f);
 			scale = Mathf.Clamp(configData.UiScale, 0.5f, 2.0f);
 			Hydra.notifications.DisableNotifications = configData.DisableNotifications;
+			secretUnlocked = configData.SecretUnlocked;
 		}
 	}
 }
