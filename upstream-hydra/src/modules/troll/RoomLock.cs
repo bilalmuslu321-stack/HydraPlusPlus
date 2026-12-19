@@ -1,4 +1,4 @@
-using HydraMenu.features;
+﻿using HydraMenu.features;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -101,13 +101,9 @@ namespace HydraMenu.modules.troll
 			return first;
 		}
 
+		// SystemTypes names are already the readable English room names (Admin, Cafeteria, ...)
 		public static string RoomName(SystemTypes id)
 		{
-			try
-			{
-				if(TranslationController.InstanceExists) return TranslationController.Instance.GetString(id);
-			}
-			catch { }
 			return id.ToString();
 		}
 

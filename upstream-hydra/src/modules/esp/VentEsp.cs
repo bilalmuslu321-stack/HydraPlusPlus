@@ -1,4 +1,4 @@
-using HydraMenu.features;
+﻿using HydraMenu.features;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -10,6 +10,15 @@ namespace HydraMenu.modules.esp
 	internal class VentEsp : Module, IUpdatableFeature
 	{
 		public VentEsp() : base("VentEsp") { }
+
+		// Plain English body-color names (index = ColorId); no locale/translation dependency
+		private static readonly string[] ColorNameTable =
+		{ "Red", "Blue", "Green", "Pink", "Orange", "Yellow", "Black", "White", "Purple", "Brown", "Cyan", "Lime", "Maroon", "Rose", "Banana", "Gray", "Tan", "Coral" };
+
+		private static string ColorName(int id)
+		{
+			return (id >= 0 && id < ColorNameTable.Length) ? ColorNameTable[id] : "Unknown";
+		}
 
 		private static VentEsp Instance
 		{
@@ -130,13 +139,7 @@ namespace HydraMenu.modules.esp
 							? occ.Data.DefaultOutfit.ColorId
 							: (occ.CurrentOutfit != null ? occ.CurrentOutfit.ColorId : 0);
 
-						string colorName = "";
-						if(Palette.ColorNames != null && colorId >= 0 && colorId < Palette.ColorNames.Length)
-						{
-							colorName = TranslationController.Instance != null
-								? TranslationController.Instance.GetString(Palette.ColorNames[colorId])
-								: Palette.ColorNames[colorId].ToString();
-						}
+						string colorName = ColorName(colorId);
 
 						string colorHex = Palette.PlayerColors != null && colorId >= 0 && colorId < Palette.PlayerColors.Length
 							? ColorUtility.ToHtmlStringRGB(Palette.PlayerColors[colorId])

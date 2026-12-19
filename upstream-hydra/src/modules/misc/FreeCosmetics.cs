@@ -1,3 +1,4 @@
+﻿using AmongUs.Data;
 using HarmonyLib;
 
 namespace HydraMenu.modules.misc

@@ -1,4 +1,5 @@
-using HydraMenu.features;
+﻿using HydraMenu.features;
+using HydraMenu.ui;
 using UnityEngine;
 
 namespace HydraMenu.modules.self
