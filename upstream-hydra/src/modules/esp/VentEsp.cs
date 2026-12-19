@@ -34,7 +34,8 @@ namespace HydraMenu.modules.esp
 				if(ShipStatus.Instance == null || ShipStatus.Instance.AllVents == null || PlayerControl.AllPlayerControls == null) return;
 
 				Vent[] allVents = ShipStatus.Instance.AllVents;
-				List<PlayerControl> allPlayers = PlayerControl.AllPlayerControls;
+				// AllPlayerControls is an Il2Cpp list; var keeps us from copying it into a managed List
+				var allPlayers = PlayerControl.AllPlayerControls;
 
 				List<PlayerControl> ventingPlayers = new List<PlayerControl>();
 				for(int i = 0; i < allPlayers.Count; i++)

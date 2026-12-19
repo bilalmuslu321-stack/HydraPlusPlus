@@ -17,7 +17,7 @@ namespace HydraMenu.modules.esp
 				if(player == null || player.Data == null) return "";
 
 				string hostString = "";
-				int level = player.Data.PlayerLevel + 1;
+				int level = (int)player.Data.PlayerLevel + 1;
 				string platform = "Unknown";
 
 				if(AmongUsClient.Instance != null)

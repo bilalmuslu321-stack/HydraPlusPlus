@@ -1,4 +1,4 @@
-using HarmonyLib;
+﻿using HarmonyLib;
 using System.Linq;
 using UnityEngine;
 
@@ -150,7 +150,7 @@ namespace HydraMenu.modules.esp
 						AirshipUploadTask airshipTask = __instance.GetComponent<AirshipUploadTask>();
 						if(airshipTask != null && airshipTask.Arrows != null)
 						{
-							Il2CppSystem.Collections.Generic.List<Vector3> consolePositions = airshipTask.FindValidConsolesPositions();
+							Il2CppSystem.Collections.Generic.List<Vector2> consolePositions = airshipTask.FindValidConsolesPositions();
 							if(consolePositions != null)
 							{
 								for(int i = 0; i < consolePositions.Count && i < airshipTask.Arrows.Length; i++)
@@ -234,7 +234,7 @@ namespace HydraMenu.modules.esp
 					return;
 				}
 
-				Il2CppSystem.Collections.Generic.List<Vector3> consolePositions = __instance.FindValidConsolesPositions();
+				Il2CppSystem.Collections.Generic.List<Vector2> consolePositions = __instance.FindValidConsolesPositions();
 				int validCount = consolePositions != null ? consolePositions.Count : 0;
 
 				for(int i = 0; i < __instance.Arrows.Length; i++)
