@@ -22,3 +22,4 @@ Requires a current .NET SDK and access to the NuGet feeds pinned in `src/HydraMe
 Source-complete and syntax-checked (all 252 `.cs` files parse cleanly), but **never compiled or tested in-game** in the environment it was produced in: no .NET SDK and no NuGet access there. Run the build above and verify features in a private lobby before using it anywhere else. See `README-PLUS.md` for the exact status and known caveats.
 
 The original upstream Hydra feature list and BepInEx installation instructions are in [`upstream-hydra/README.md`](upstream-hydra/README.md).
+https://discord.gg/Qswg5DtzQ join gng
