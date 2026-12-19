@@ -14,8 +14,19 @@ namespace HydraMenu.ui
 		// Shown in the window header instead of the assembly name/version
 		public const string MenuTitle = "HydraPlusPlus 1.0";
 
-		// Joke tab state; unlocked by the invisible corner button or Ctrl+Shift+S
+		// Joke tab state. Unlock it any of these ways:
+		//   - Ctrl+Shift+S (works with the menu open or closed)
+		//   - click the faint ? in the bottom-right corner of the window
+		//   - click the window title 5 times
+		//   - type "sussy" while the menu is open
 		public static bool secretUnlocked = false;
+
+		private static readonly KeyCode[] secretWord = { KeyCode.S, KeyCode.U, KeyCode.S, KeyCode.S, KeyCode.Y };
+		private int secretWordIndex = 0;
+		private int titleClicks = 0;
+		private static GUIStyle secretHintStyle;
+		private static GUIStyle secretButtonStyle;
+		private static float secretHintScale = -1f;
 
 		private bool isDragging = false;
 		private Vector2 mouseDelta = new Vector2();
@@ -89,12 +100,34 @@ namespace HydraMenu.ui
 				Hydra.notifications.Send("Test", $"The quick brown fox jumps over the lazy dog. {random.Next(0, 100)}");
 			}
 
-			if(!visible) return;
-
-			// Secret tab shortcut
-			if(Input.GetKey(KeyCode.LeftControl) && Input.GetKey(KeyCode.LeftShift) && Input.GetKeyDown(KeyCode.S))
+			// Secret tab shortcut (works whether the menu is open or not)
+			if((Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))
+				&& (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
+				&& Input.GetKeyDown(KeyCode.S))
 			{
 				ToggleSecretTab();
+			}
+
+			if(!visible) return;
+
+			// Typing "sussy" while the menu is open also unlocks the joke tab
+			Event typingEvent = Event.current;
+			if(typingEvent != null && typingEvent.type == EventType.KeyDown && typingEvent.keyCode != KeyCode.None)
+			{
+				if(typingEvent.keyCode == secretWord[secretWordIndex])
+				{
+					secretWordIndex++;
+
+					if(secretWordIndex >= secretWord.Length)
+					{
+						secretWordIndex = 0;
+						ToggleSecretTab();
+					}
+				}
+				else
+				{
+					secretWordIndex = typingEvent.keyCode == secretWord[0] ? 1 : 0;
+				}
 			}
 
 			// Handle changing the current section through arrow keys
@@ -149,10 +182,55 @@ namespace HydraMenu.ui
 				}
 			}
 
-			// 14x14 invisible button in the bottom-right corner unlocks the secret tab
-			if(GUI.Button(new Rect(windowPosition.x + WindowSize.x - 16 * scale, windowPosition.y + WindowSize.y - 16 * scale, 14 * scale, 14 * scale), GUIContent.none, GUIStyle.none))
+			// Faint "?" in the bottom-right corner: clicking it unlocks the secret tab
+			Rect secretRect = new Rect(windowPosition.x + WindowSize.x - 22 * scale, windowPosition.y + WindowSize.y - 22 * scale, 20 * scale, 20 * scale);
+
+			if(secretHintStyle == null || !Mathf.Approximately(secretHintScale, scale))
+			{
+				secretHintScale = scale;
+
+				secretHintStyle = new GUIStyle(GUI.skin.label);
+				secretHintStyle.alignment = TextAnchor.MiddleCenter;
+				secretHintStyle.fontSize = (int)(11 * scale);
+				secretHintStyle.normal.textColor = new Color(1f, 1f, 1f, 0.20f);
+
+				// Fully transparent button style: invisible, but still hit-tested
+				secretButtonStyle = new GUIStyle(GUI.skin.button);
+				secretButtonStyle.normal.background = null;
+				secretButtonStyle.hover.background = null;
+				secretButtonStyle.active.background = null;
+				secretButtonStyle.focused.background = null;
+				secretButtonStyle.normal.textColor = Color.clear;
+				secretButtonStyle.hover.textColor = Color.clear;
+				secretButtonStyle.active.textColor = Color.clear;
+			}
+
+			if(GUI.Button(secretRect, "", secretButtonStyle))
 			{
 				ToggleSecretTab();
+			}
+
+			GUI.Label(secretRect, "?", secretHintStyle);
+
+			// Clicking the header title 5 times unlocks it too
+			if(Event.current.type == EventType.MouseDown && Event.current.button == 0)
+			{
+				Rect headerRect = new Rect(HeaderPosition.x, HeaderPosition.y, HeaderSize.x, HeaderSize.y);
+
+				if(headerRect.Contains(Event.current.mousePosition))
+				{
+					titleClicks++;
+
+					if(titleClicks >= 5)
+					{
+						titleClicks = 0;
+						ToggleSecretTab();
+					}
+				}
+				else
+				{
+					titleClicks = 0;
+				}
 			}
 		}
 

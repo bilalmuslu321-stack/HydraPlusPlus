@@ -114,7 +114,8 @@ namespace HydraMenu.ui.sections
 			SussyMode = GUILayout.Toggle(SussyMode, "sussy mode (random sussy notification every 3s)");
 
 			GUILayout.Space(5);
-			GUILayout.Label("Keep it a secret? Press Ctrl+Shift+S or click the same bottom-right corner again to hide this tab.");
+			GUILayout.Label("How to get here: Ctrl+Shift+S (any time), click the faint ? in the bottom-right corner of the window, click the title 5 times, or type sussy while the menu is open.");
+			GUILayout.Label("Doing any of those again hides this tab.");
 		}
 	}
 }
