@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using HydraMenu.modules;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace HydraMenu.ui.sections

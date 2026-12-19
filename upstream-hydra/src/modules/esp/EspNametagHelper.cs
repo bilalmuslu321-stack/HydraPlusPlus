@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using AmongUs.GameOptions;
 
 namespace HydraMenu.modules.esp
 {
@@ -10,7 +10,14 @@ namespace HydraMenu.modules.esp
 		public static RoleBehaviour GetBehaviourByRoleType(RoleTypes roleType)
 		{
 			if(RoleManager.Instance == null || RoleManager.Instance.AllRoles == null) return null;
-			return RoleManager.Instance.AllRoles.ToArray().FirstOrDefault(r => r != null && r.Role == roleType);
+
+			// Plain loop (no LINQ) so this works regardless of how AllRoles is projected by Il2Cpp
+			foreach(RoleBehaviour role in RoleManager.Instance.AllRoles)
+			{
+				if(role != null && role.Role == roleType) return role;
+			}
+
+			return null;
 		}
 
 		public static string GetRoleDisplayName(RoleTypes roleType)
