@@ -12,6 +12,9 @@ namespace HydraMenu.ui.sections
 			this.name = name;
 		}
 
+		// Sections that must not show up in the tab list until they are unlocked
+		public virtual bool Hidden { get { return false; } }
+
 		public virtual void HandleSubsectionMove(int offset) { }
 
 		public abstract void Render();
