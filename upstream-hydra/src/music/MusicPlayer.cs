@@ -48,20 +48,80 @@ namespace HydraMenu.music
 		private static float lastScan = -1f;
 		private static int lastTickFrame = -1;
 		private static string folder;
+		private static readonly Dictionary<string, AudioType> typeCache = new Dictionary<string, AudioType>(StringComparer.OrdinalIgnoreCase);
+		private static int skippedFiles;
+		private static string skippedExample;
 		private static string status = "no track loaded";
 		private static GUIStyle hudStyle;
 
 		// ------------------------------------------------------------------ folders
 
-		private static bool IsAudio(string path)
+		// Extension first, file content second. Lots of downloaded songs have no extension at
+		// all (Telegram, Discord, browser temp files), so the header bytes decide those.
+		private static AudioType? DetectType(string path)
 		{
 			string extension = Path.GetExtension(path);
 
-			if(extension == null) return false;
+			if(!string.IsNullOrEmpty(extension))
+			{
+				switch(extension.ToLowerInvariant())
+				{
+					case ".mp3": return AudioType.MPEG;
+					case ".ogg": return AudioType.OGGVORBIS;
+					case ".wav": return AudioType.WAV;
+					case ".m4a":
+					case ".m4b":
+					case ".aac":
+					case ".mp4":
+						return AudioType.ACC;
+					case ".aiff":
+					case ".aif":
+						return AudioType.AIFF;
+					case ".flac":
+						return null; // Unity cannot decode FLAC at runtime
+				}
+			}
 
-			extension = extension.ToLowerInvariant();
+			return SniffType(path);
+		}
 
-			return extension == ".mp3" || extension == ".ogg" || extension == ".wav";
+		// Reads the first bytes of a file and matches the well-known audio container headers
+		private static AudioType? SniffType(string path)
+		{
+			try
+			{
+				using(FileStream stream = File.OpenRead(path))
+				{
+					byte[] header = new byte[12];
+					int read = stream.Read(header, 0, header.Length);
+
+					if(read < 4) return null;
+
+					// "ID3" tag or an MPEG frame sync (0xFF 0xEx/0xFx)
+					if(header[0] == (byte)'I' && header[1] == (byte)'D' && header[2] == (byte)'3') return AudioType.MPEG;
+					if(header[0] == 0xFF && (header[1] & 0xE0) == 0xE0) return AudioType.MPEG;
+
+					// "OggS"
+					if(header[0] == (byte)'O' && header[1] == (byte)'g' && header[2] == (byte)'g' && header[3] == (byte)'S') return AudioType.OGGVORBIS;
+
+					// "RIFF" ... "WAVE"
+					if(header[0] == (byte)'R' && header[1] == (byte)'I' && header[2] == (byte)'F' && header[3] == (byte)'F') return AudioType.WAV;
+
+					// MP4 / M4A: "....ftyp"
+					if(read >= 8 && header[4] == (byte)'f' && header[5] == (byte)'t' && header[6] == (byte)'y' && header[7] == (byte)'p') return AudioType.ACC;
+
+					// "fLaC": not decodable at runtime
+					if(header[0] == (byte)'f' && header[1] == (byte)'L' && header[2] == (byte)'a' && header[3] == (byte)'C') return null;
+				}
+			}
+			catch { }
+
+			return null;
+		}
+
+		private static bool IsAudio(string path)
+		{
+			return DetectType(path).HasValue;
 		}
 
 		private static string TryCombine(string root, string name)
@@ -183,7 +243,7 @@ namespace HydraMenu.music
 			return candidates.Count > 0 ? candidates[0] : FolderName;
 		}
 
-		private static void ScanFolder(string root, List<string> into, bool recursive)
+		private static void ScanFolder(string root, List<string> into, bool recursive, ref int scanned)
 		{
 			try
 			{
@@ -194,10 +254,30 @@ namespace HydraMenu.music
 				foreach(string file in files)
 				{
 					if(into.Count >= MaxTracks) return;
-					if(!IsAudio(file)) continue;
+
+					scanned++;
+
+					AudioType? type = DetectType(file);
+
+					if(!type.HasValue)
+					{
+						skippedFiles++;
+						if(skippedExample == null) skippedExample = Path.GetFileName(file);
+
+						if(skippedFiles <= 10)
+						{
+							Hydra.Log?.LogInfo($"[Music] skipped (not audio): {Path.GetFileName(file)}");
+						}
+
+						continue;
+					}
+
 					if(into.Contains(file)) continue;
 
+					typeCache[file] = type.Value;
 					into.Add(file);
+
+					Hydra.Log?.LogInfo($"[Music] found {Path.GetFileName(file)} -> {type.Value}");
 				}
 			}
 			catch(Exception exception)
@@ -209,6 +289,9 @@ namespace HydraMenu.music
 		public static void Refresh()
 		{
 			Tracks.Clear();
+			typeCache.Clear();
+			skippedFiles = 0;
+			skippedExample = null;
 
 			try
 			{
@@ -222,20 +305,21 @@ namespace HydraMenu.music
 				}
 				catch { }
 
-				ScanFolder(folder, Tracks, true);
+				int scanned = 0;
+				ScanFolder(folder, Tracks, true, ref scanned);
 
 				// Last resort: the whole plugins tree (a single level of subfolders usually)
 				if(Tracks.Count == 0)
 				{
 					string plugins = PluginsRoot();
 
-					if(!string.IsNullOrEmpty(plugins) && plugins != folder) ScanFolder(plugins, Tracks, true);
+					if(!string.IsNullOrEmpty(plugins) && plugins != folder) ScanFolder(plugins, Tracks, true, ref scanned);
 				}
 
 				Tracks.Sort(StringComparer.OrdinalIgnoreCase);
 
 				status = Tracks.Count == 0
-					? "no audio files found (put .mp3/.ogg/.wav in the folder below)"
+					? $"no decodable audio found ({skippedFiles} file(s) skipped) - use mp3/ogg/wav/m4a"
 					: $"{Tracks.Count} track(s) found";
 
 				Hydra.Log?.LogInfo($"[Music] folder={folder} plugins={PluginsRoot()} tracks={Tracks.Count}");
@@ -272,6 +356,7 @@ namespace HydraMenu.music
 		// ------------------------------------------------------------------ info
 
 		public static string Status { get { return status; } }
+		public static string SkippedExample { get { return skippedExample ?? ""; } }
 		public static bool Loading { get { return request != null; } }
 		public static bool HasTrack { get { return index >= 0 && index < Tracks.Count; } }
 		public static bool IsPaused { get { return paused; } }
@@ -413,12 +498,11 @@ namespace HydraMenu.music
 
 		private static AudioType TypeFor(string path)
 		{
-			string extension = Path.GetExtension(path).ToLowerInvariant();
+			if(typeCache.TryGetValue(path, out AudioType cached)) return cached;
 
-			if(extension == ".ogg") return AudioType.OGGVORBIS;
-			if(extension == ".wav") return AudioType.WAV;
+			AudioType? detected = DetectType(path);
 
-			return AudioType.MPEG;
+			return detected ?? AudioType.MPEG;
 		}
 
 		private static AudioSource EnsureSource()
@@ -570,8 +654,11 @@ namespace HydraMenu.music
 				FinishLoad();
 
 				// Keep scanning while nothing was found, so dropping files in while the game
-				// runs works without pressing Refresh
-				if(Tracks.Count == 0 && Time.unscaledTime - lastScan > 1f)
+				// runs works without pressing Refresh. Back off when the last scan had to walk
+				// the whole plugins tree (hundreds of files) so we do not do that every second.
+				float scanInterval = skippedFiles > 40 ? 15f : 2f;
+
+				if(Tracks.Count == 0 && Time.unscaledTime - lastScan > scanInterval)
 				{
 					lastScan = Time.unscaledTime;
 					Refresh();
