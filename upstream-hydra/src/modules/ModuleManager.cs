@@ -139,6 +139,7 @@ namespace HydraMenu.modules
 
 		// Self (new)
 		public static AutoCompleteTasks autoCompleteTasks = new AutoCompleteTasks();
+		public static AutoEvadeTeleport autoEvadeTeleport = new AutoEvadeTeleport();
 		public static CameraZoomOut cameraZoomOut = new CameraZoomOut();
 		public static ColorSniper colorSniper = new ColorSniper();
 		public static FpsUnlocker fpsUnlocker = new FpsUnlocker();
@@ -187,6 +188,7 @@ namespace HydraMenu.modules
 
 		// ESP
 		public static AdvancedRoleCooldownEsp advancedRoleCooldownEsp = new AdvancedRoleCooldownEsp();
+		public static BodyEsp bodyEsp = new BodyEsp();
 		public static GaProtectCooldownEsp gaProtectCooldownEsp = new GaProtectCooldownEsp();
 		public static KillCooldownEsp killCooldownEsp = new KillCooldownEsp();
 		public static NameTagColors nameTagColors = new NameTagColors();
@@ -333,6 +335,7 @@ namespace HydraMenu.modules
 
 				// Self (new)
 				autoCompleteTasks,
+				autoEvadeTeleport,
 				cameraZoomOut,
 				colorSniper,
 				fpsUnlocker,
@@ -381,6 +384,7 @@ namespace HydraMenu.modules
 
 				// ESP
 				advancedRoleCooldownEsp,
+				bodyEsp,
 				gaProtectCooldownEsp,
 				killCooldownEsp,
 				nameTagColors,

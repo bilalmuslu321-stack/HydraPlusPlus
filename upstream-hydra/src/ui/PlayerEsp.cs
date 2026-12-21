@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace HydraMenu.ui
@@ -26,6 +26,9 @@ namespace HydraMenu.ui
 			{
 				PlayerControl player = PlayerControl.AllPlayerControls[i];
 				if(player == null || player == local || player.Data == null || player.Data.Disconnected || (player.Data.IsDead && !PlusSettings.ShowDead)) continue;
+
+				// Optional impostor-only filter
+				if(PlusSettings.OnlyImpostors && !(player.Data.Role != null && player.Data.Role.IsImpostor)) continue;
 				Vector3 position = player.transform.position;
 				if(!Finite(position.x) || !Finite(position.y) || !Finite(position.z)) continue;
 				Vector3 screen = camera.WorldToScreenPoint(position);

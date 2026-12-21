@@ -1,4 +1,4 @@
-using HydraMenu.modules;
+﻿using HydraMenu.modules;
 using UnityEngine;
 
 namespace HydraMenu.ui.sections
@@ -14,6 +14,7 @@ namespace HydraMenu.ui.sections
 			PlusSettings.ShowNames = GUILayout.Toggle(PlusSettings.ShowNames, PlusSettings.Text("Show names", "İsimleri göster"));
 			PlusSettings.ShowDistance = GUILayout.Toggle(PlusSettings.ShowDistance, PlusSettings.Text("Show distance (world units)", "Mesafeyi göster (dünya birimi)"));
 			PlusSettings.ShowDead = GUILayout.Toggle(PlusSettings.ShowDead, PlusSettings.Text("Include dead players", "Ölü oyuncuları dahil et"));
+			PlusSettings.OnlyImpostors = GUILayout.Toggle(PlusSettings.OnlyImpostors, PlusSettings.Text("Only show impostors", "Sadece impostorları göster"));
 			GUILayout.Label(PlusSettings.Text("Marker color: ", "İşaret rengi: ") + PlusSettings.MarkerColor);
 			PlusSettings.MarkerColor = (PlusSettings.EspColor)(int)GUILayout.HorizontalSlider((float)PlusSettings.MarkerColor, 0, 4);
 			GUILayout.Label(PlusSettings.Text("Marker size: ", "İşaret boyutu: ") + (int)PlusSettings.FontSize);

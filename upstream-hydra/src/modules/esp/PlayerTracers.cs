@@ -1,4 +1,4 @@
-using HydraMenu.features;
+﻿using HydraMenu.features;
 using InnerNet;
 using System.Collections.Generic;
 using UnityEngine;
@@ -24,6 +24,7 @@ namespace HydraMenu.modules.esp
 		public bool ColorBased { get; set; } = false;
 		public bool DistanceBased { get; set; } = false;
 		public bool HideInLobby { get; set; } = false;
+		public float LineWidth { get; set; } = 0.02f;
 
 		private float playerTracersOffSince = -1f;
 		private float bodiesOffSince = -1f;
@@ -149,9 +150,11 @@ namespace HydraMenu.modules.esp
 				lineRenderer = sourceObject.AddComponent<LineRenderer>();
 			}
 
+			float width = Mathf.Clamp(Instance.LineWidth, 0.01f, 0.3f);
+
 			lineRenderer.positionCount = 2;
-			lineRenderer.startWidth = 0.02f;
-			lineRenderer.endWidth = 0.02f;
+			lineRenderer.startWidth = width;
+			lineRenderer.endWidth = width;
 
 			lineRenderer.material = DestroyableSingleton<HatManager>.Instance.PlayerMaterial;
 			lineRenderer.startColor = color;
