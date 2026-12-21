@@ -121,8 +121,16 @@ namespace HydraMenu.ui
 
 			if(GUILayout.Button("Refresh list")) MusicPlayer.Refresh();
 			if(GUILayout.Button("Open folder")) MusicPlayer.OpenFolder();
-			if(GUILayout.Button("Close")) Visible = false;
+			if(GUILayout.Button("Copy path"))
+			{
+				GUIUtility.systemCopyBuffer = MusicPlayer.Folder;
+				Hydra.notifications.Send("Music", "Folder path copied to clipboard.", 4);
+			}
 
+			GUILayout.EndHorizontal();
+
+			GUILayout.BeginHorizontal();
+			if(GUILayout.Button("Close")) Visible = false;
 			GUILayout.EndHorizontal();
 
 			// --- options
@@ -137,6 +145,13 @@ namespace HydraMenu.ui
 			GUILayout.Space(4);
 			GUILayout.Label($"Folder: {MusicPlayer.Folder}", smallStyle);
 			GUILayout.Label($"Status: {MusicPlayer.Status}", smallStyle);
+
+			if(MusicPlayer.Tracks.Count == 0)
+			{
+				GUILayout.Label("Nothing found yet. Put .mp3 / .ogg / .wav files into the folder above", smallStyle);
+				GUILayout.Label("(subfolders work too), then press \"Refresh list\". The path is also copied", smallStyle);
+				GUILayout.Label("with \"Copy path\" and printed in the BepInEx log as [Music].", smallStyle);
+			}
 
 			// --- playlist
 			GUILayout.Space(4);

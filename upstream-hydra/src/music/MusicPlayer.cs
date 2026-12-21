@@ -7,20 +7,29 @@ using UnityEngine.Networking;
 
 namespace HydraMenu.music
 {
-	// Local music player. It scans a folder inside the BepInEx/plugins directory
-	// ("HydraMusic" by default) for .mp3 / .ogg / .wav files and plays them through a
-	// dedicated 2D AudioSource that survives scene changes.
+	// Local music player. It looks for a "HydraMusic" folder in several places (next to the
+	// plugin DLL first) and plays .mp3 / .ogg / .wav files through a dedicated 2D AudioSource
+	// that survives scene changes.
+	//
+	// Folder resolution is deliberately forgiving, because "the player finds no songs" is
+	// almost always a path problem:
+	//   1. <BepInEx>/plugins/HydraMusic            (created automatically, this is the default)
+	//   2. <folder containing HydraMenu.dll>/HydraMusic
+	//   3. <BepInEx>/config/HydraMusic
+	//   4. <game root>/HydraMusic
+	// If none of them has any audio file, the whole plugins tree is scanned once as a last
+	// resort, so dropping songs anywhere under BepInEx/plugins also works.
 	//
 	// Files are decoded through UnityWebRequestMultimedia (file:// URL), so no external
 	// decoder or extra DLL is needed - Unity's own audio pipeline handles the formats.
 	//
-	// Tick() is called from MainUI.Update (like SecretSection.Tick), so playback and the
-	// HUD overlay keep working while the menu is closed and even in the main menu.
+	// Tick() is called from MainUI.OnGUI (frame-guarded), so playback and the HUD overlay keep
+	// working while the menu is closed and even in the main menu.
 	internal static class MusicPlayer
 	{
 		public static readonly List<string> Tracks = new List<string>();
 
-		// Options (kept for the session; the window has all the controls)
+		// Options (kept for the session; the panel has all the controls)
 		public static float Volume = 0.6f;
 		public static bool Loop = true;
 		public static bool Shuffle = false;
@@ -28,6 +37,7 @@ namespace HydraMenu.music
 		public static bool NotifyOnSwitch = false;
 
 		private const string FolderName = "HydraMusic";
+		private const int MaxTracks = 500;
 
 		private static AudioSource source;
 		private static UnityWebRequest request;
@@ -41,25 +51,225 @@ namespace HydraMenu.music
 		private static string status = "no track loaded";
 		private static GUIStyle hudStyle;
 
+		// ------------------------------------------------------------------ folders
+
+		private static bool IsAudio(string path)
+		{
+			string extension = Path.GetExtension(path);
+
+			if(extension == null) return false;
+
+			extension = extension.ToLowerInvariant();
+
+			return extension == ".mp3" || extension == ".ogg" || extension == ".wav";
+		}
+
+		private static string TryCombine(string root, string name)
+		{
+			try
+			{
+				if(string.IsNullOrEmpty(root)) return null;
+
+				return Path.Combine(root, name);
+			}
+			catch
+			{
+				return null;
+			}
+		}
+
+		// Every place we are willing to look, in priority order
+		private static List<string> CandidateFolders()
+		{
+			List<string> candidates = new List<string>();
+
+			void Add(string path)
+			{
+				if(string.IsNullOrEmpty(path)) return;
+				if(candidates.Contains(path)) return;
+
+				candidates.Add(path);
+			}
+
+			try
+			{
+				Add(TryCombine(Paths.PluginPath, FolderName));
+			}
+			catch { }
+
+			try
+			{
+				Add(TryCombine(Path.GetDirectoryName(typeof(MusicPlayer).Assembly.Location), FolderName));
+			}
+			catch { }
+
+			try
+			{
+				Add(TryCombine(Paths.ConfigPath, FolderName));
+			}
+			catch { }
+
+			try
+			{
+				Add(TryCombine(Paths.GameRootPath, FolderName));
+			}
+			catch { }
+
+			Add(FolderName); // last resort: relative to the game's working directory
+
+			return candidates;
+		}
+
+		private static string PluginsRoot()
+		{
+			try
+			{
+				return Paths.PluginPath;
+			}
+			catch
+			{
+				try
+				{
+					return Path.GetDirectoryName(typeof(MusicPlayer).Assembly.Location);
+				}
+				catch
+				{
+					return null;
+				}
+			}
+		}
+
 		public static string Folder
 		{
 			get
 			{
-				if(folder == null)
-				{
-					try
-					{
-						folder = Path.Combine(Paths.PluginPath, FolderName);
-					}
-					catch
-					{
-						folder = FolderName;
-					}
-				}
+				if(folder == null) folder = ResolveFolder();
 
 				return folder;
 			}
 		}
+
+		// The first candidate folder that actually contains audio files, otherwise the default
+		// one (which is then created so the user has somewhere to drop files).
+		private static string ResolveFolder()
+		{
+			List<string> candidates = CandidateFolders();
+
+			foreach(string candidate in candidates)
+			{
+				try
+				{
+					if(!Directory.Exists(candidate)) continue;
+
+					string[] files = Directory.GetFiles(candidate, "*", SearchOption.AllDirectories);
+
+					foreach(string file in files)
+					{
+						if(IsAudio(file)) return candidate;
+					}
+				}
+				catch { }
+			}
+
+			foreach(string candidate in candidates)
+			{
+				try
+				{
+					if(Directory.Exists(candidate)) return candidate;
+				}
+				catch { }
+			}
+
+			return candidates.Count > 0 ? candidates[0] : FolderName;
+		}
+
+		private static void ScanFolder(string root, List<string> into, bool recursive)
+		{
+			try
+			{
+				if(string.IsNullOrEmpty(root) || !Directory.Exists(root)) return;
+
+				string[] files = Directory.GetFiles(root, "*", recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly);
+
+				foreach(string file in files)
+				{
+					if(into.Count >= MaxTracks) return;
+					if(!IsAudio(file)) continue;
+					if(into.Contains(file)) continue;
+
+					into.Add(file);
+				}
+			}
+			catch(Exception exception)
+			{
+				Hydra.Log?.LogWarning($"[Music] scan of {root} failed: {exception.Message}");
+			}
+		}
+
+		public static void Refresh()
+		{
+			Tracks.Clear();
+
+			try
+			{
+				folder = ResolveFolder();
+
+				// Create the default folder even when nothing was found, so "Open folder" has
+				// somewhere to point at
+				try
+				{
+					if(!Directory.Exists(folder)) Directory.CreateDirectory(folder);
+				}
+				catch { }
+
+				ScanFolder(folder, Tracks, true);
+
+				// Last resort: the whole plugins tree (a single level of subfolders usually)
+				if(Tracks.Count == 0)
+				{
+					string plugins = PluginsRoot();
+
+					if(!string.IsNullOrEmpty(plugins) && plugins != folder) ScanFolder(plugins, Tracks, true);
+				}
+
+				Tracks.Sort(StringComparer.OrdinalIgnoreCase);
+
+				status = Tracks.Count == 0
+					? "no audio files found (put .mp3/.ogg/.wav in the folder below)"
+					: $"{Tracks.Count} track(s) found";
+
+				Hydra.Log?.LogInfo($"[Music] folder={folder} plugins={PluginsRoot()} tracks={Tracks.Count}");
+
+				if(Tracks.Count > 0)
+				{
+					Hydra.Log?.LogInfo($"[Music] first track: {Path.GetFileName(Tracks[0])}");
+				}
+			}
+			catch(Exception exception)
+			{
+				status = $"scan failed: {exception.Message}";
+				Hydra.Log?.LogError($"[Music] refresh failed: {exception}");
+			}
+
+			if(index >= Tracks.Count) index = -1;
+		}
+
+		public static void OpenFolder()
+		{
+			try
+			{
+				if(!Directory.Exists(Folder)) Directory.CreateDirectory(Folder);
+
+				string url = "file:///" + Folder.Replace("\\", "/").Replace(" ", "%20");
+				Application.OpenURL(url);
+			}
+			catch(Exception exception)
+			{
+				status = $"cannot open folder: {exception.Message}";
+			}
+		}
+
+		// ------------------------------------------------------------------ info
 
 		public static string Status { get { return status; } }
 		public static bool Loading { get { return request != null; } }
@@ -92,51 +302,6 @@ namespace HydraMenu.music
 
 			int total = Mathf.FloorToInt(seconds);
 			return $"{total / 60}:{total % 60:00}";
-		}
-
-		// ------------------------------------------------------------------ playlist
-
-		public static void Refresh()
-		{
-			Tracks.Clear();
-
-			try
-			{
-				if(!Directory.Exists(Folder)) Directory.CreateDirectory(Folder);
-
-				string[] files = Directory.GetFiles(Folder);
-
-				foreach(string file in files)
-				{
-					string extension = Path.GetExtension(file).ToLowerInvariant();
-
-					if(extension == ".mp3" || extension == ".ogg" || extension == ".wav") Tracks.Add(file);
-				}
-
-				Tracks.Sort(StringComparer.OrdinalIgnoreCase);
-				status = Tracks.Count == 0 ? "folder is empty" : $"{Tracks.Count} track(s) found";
-			}
-			catch(Exception exception)
-			{
-				status = $"scan failed: {exception.Message}";
-			}
-
-			if(index >= Tracks.Count) index = -1;
-		}
-
-		public static void OpenFolder()
-		{
-			try
-			{
-				if(!Directory.Exists(Folder)) Directory.CreateDirectory(Folder);
-
-				string url = "file:///" + Folder.Replace("\\", "/").Replace(" ", "%20");
-				Application.OpenURL(url);
-			}
-			catch(Exception exception)
-			{
-				status = $"cannot open folder: {exception.Message}";
-			}
 		}
 
 		// ------------------------------------------------------------------ transport
@@ -270,10 +435,13 @@ namespace HydraMenu.music
 				source.loop = false;
 				source.spatialBlend = 0f; // pure 2D
 				source.volume = Mathf.Clamp01(Volume);
+
+				Hydra.Log?.LogInfo("[Music] audio source created");
 			}
 			catch(Exception exception)
 			{
 				status = $"audio init failed: {exception.Message}";
+				Hydra.Log?.LogError($"[Music] audio source failed: {exception}");
 			}
 
 			return source;
@@ -305,12 +473,15 @@ namespace HydraMenu.music
 			try
 			{
 				status = $"loading {Path.GetFileName(Tracks[index])}";
+				Hydra.Log?.LogInfo($"[Music] loading {Tracks[index]}");
+
 				request = UnityWebRequestMultimedia.GetAudioClip(new Uri(Tracks[index]).AbsoluteUri, TypeFor(Tracks[index]));
 				request.SendWebRequest();
 			}
 			catch(Exception exception)
 			{
 				status = $"load failed: {exception.Message}";
+				Hydra.Log?.LogError($"[Music] load failed: {exception}");
 				ReleaseRequest();
 			}
 		}
@@ -344,20 +515,25 @@ namespace HydraMenu.music
 						{
 							Hydra.notifications.Send("Music", Path.GetFileNameWithoutExtension(Tracks[index]), 3);
 						}
+
+						Hydra.Log?.LogInfo($"[Music] decoded {Path.GetFileName(Tracks[index])} ({loaded.length:F1}s)");
 					}
 					else
 					{
 						status = "could not decode this file";
+						Hydra.Log?.LogWarning("[Music] decoded clip was null");
 					}
 				}
 				catch(Exception exception)
 				{
 					status = $"decode failed: {exception.Message}";
+					Hydra.Log?.LogError($"[Music] decode failed: {exception}");
 				}
 			}
 			else
 			{
 				status = $"load failed: {request.error}";
+				Hydra.Log?.LogWarning($"[Music] request error: {request.error}");
 			}
 
 			ReleaseRequest();
@@ -382,7 +558,7 @@ namespace HydraMenu.music
 			status = "playlist finished";
 		}
 
-		// Called every frame from MainUI.Update, whether the menu is open or not
+		// Called every frame from MainUI.OnGUI, whether the menu is open or not
 		public static void Tick()
 		{
 			try
@@ -393,17 +569,17 @@ namespace HydraMenu.music
 
 				FinishLoad();
 
-				if(source == null) return;
-
-				source.volume = Mathf.Clamp01(Volume);
-
-				// Auto-scan once a second for as long as the folder is empty, so dropping files in
-				// while the game is running works without pressing Refresh
+				// Keep scanning while nothing was found, so dropping files in while the game
+				// runs works without pressing Refresh
 				if(Tracks.Count == 0 && Time.unscaledTime - lastScan > 1f)
 				{
 					lastScan = Time.unscaledTime;
 					Refresh();
 				}
+
+				if(source == null) return;
+
+				source.volume = Mathf.Clamp01(Volume);
 
 				// Track ended on its own (not paused, clip assigned, nothing playing)
 				if(!paused && source.clip != null && !source.isPlaying && Time.unscaledTime - loadedAt > 0.5f)
