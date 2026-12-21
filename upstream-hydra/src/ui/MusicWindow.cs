@@ -148,9 +148,14 @@ namespace HydraMenu.ui
 
 			if(MusicPlayer.Tracks.Count == 0)
 			{
-				GUILayout.Label("Nothing found yet. Put .mp3 / .ogg / .wav files into the folder above", smallStyle);
-				GUILayout.Label("(subfolders work too), then press \"Refresh list\". The path is also copied", smallStyle);
-				GUILayout.Label("with \"Copy path\" and printed in the BepInEx log as [Music].", smallStyle);
+				GUILayout.Label("Supported: mp3, ogg, wav, m4a/aac (also files without an extension -", smallStyle);
+				GUILayout.Label("the content is checked). Put them in the folder above (subfolders work)", smallStyle);
+				GUILayout.Label("and press \"Refresh list\". FLAC is not decodable by Unity - convert it.", smallStyle);
+
+				if(MusicPlayer.SkippedExample.Length > 0)
+				{
+					GUILayout.Label($"Skipped example: {MusicPlayer.SkippedExample}", smallStyle);
+				}
 			}
 
 			// --- playlist
