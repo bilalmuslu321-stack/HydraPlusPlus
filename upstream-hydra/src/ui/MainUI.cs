@@ -13,7 +13,7 @@ namespace HydraMenu.ui
 		public static float scale = 1.0f;
 
 		// Shown in the window header instead of the assembly name/version
-		public const string MenuTitle = "HydraPlusPlus 1.0";
+		public const string MenuTitle = "hydraplus 1.2";
 
 		// Joke tab state. Unlock it any of these ways:
 		//   - Ctrl+Shift+S (works with the menu open or closed)
