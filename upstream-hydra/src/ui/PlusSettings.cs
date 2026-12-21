@@ -26,6 +26,7 @@ namespace HydraMenu.ui
 		public static bool ShowNames = true;
 		public static bool ShowDistance = true;
 		public static bool ShowDead;
+		public static bool OnlyImpostors;
 		public static EspColor MarkerColor = EspColor.Cyan;
 		public static float FontSize = 14f;
 
@@ -203,12 +204,13 @@ namespace HydraMenu.ui
 			public bool ShowNames { get; set; } = true;
 			public bool ShowDistance { get; set; } = true;
 			public bool ShowDead { get; set; }
+			public bool OnlyImpostors { get; set; }
 			public EspColor MarkerColor { get; set; } = EspColor.Cyan;
 			public float FontSize { get; set; } = 14f;
 		}
 
 		public static Config Save() => new Config { Language = CurrentLanguage, EspEnabled = EspEnabled, ShowNames = ShowNames,
-			ShowDistance = ShowDistance, ShowDead = ShowDead, MarkerColor = MarkerColor, FontSize = FontSize };
+			ShowDistance = ShowDistance, ShowDead = ShowDead, OnlyImpostors = OnlyImpostors, MarkerColor = MarkerColor, FontSize = FontSize };
 
 		public static void Load(Config config)
 		{
@@ -219,6 +221,7 @@ namespace HydraMenu.ui
 			ShowNames = config.ShowNames;
 			ShowDistance = config.ShowDistance;
 			ShowDead = config.ShowDead;
+			OnlyImpostors = config.OnlyImpostors;
 			FontSize = float.IsFinite(config.FontSize) ? Mathf.Clamp(config.FontSize, 10f, 28f) : 14f;
 		}
 	}

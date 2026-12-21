@@ -43,6 +43,23 @@ namespace HydraMenu.ui.sections
 			Controls.FeatureToggle(ModuleManager.autoCompleteTasks, "Auto Complete Tasks");
 			Controls.FeatureToggle(ModuleManager.freeMedbayScan, "Free Medbay Scan");
 			Controls.FeatureToggle(ModuleManager.cameraZoomOut, "Camera Zoom Out");
+			GUILayout.Label($"  Zoom step: {ModuleManager.cameraZoomOut.ZoomStep:F1}");
+			ModuleManager.cameraZoomOut.ZoomStep = Mathf.Round(GUILayout.HorizontalSlider(ModuleManager.cameraZoomOut.ZoomStep, 0.5f, 3f) * 10f) / 10f;
+			GUILayout.Label($"  Max zoom: {ModuleManager.cameraZoomOut.MaxZoom:F0}");
+			ModuleManager.cameraZoomOut.MaxZoom = Mathf.Round(GUILayout.HorizontalSlider(ModuleManager.cameraZoomOut.MaxZoom, 6f, 30f));
+			GUILayout.Label($"  Zoom level: {ModuleManager.cameraZoomOut.TargetZoom:F1}");
+			float zoomLevel = Mathf.Round(GUILayout.HorizontalSlider(ModuleManager.cameraZoomOut.TargetZoom, 3f, ModuleManager.cameraZoomOut.MaxZoom) * 10f) / 10f;
+			if(!Mathf.Approximately(zoomLevel, ModuleManager.cameraZoomOut.TargetZoom)) ModuleManager.cameraZoomOut.SetZoom(zoomLevel);
+			if(GUILayout.Button("Reset Zoom")) ModuleManager.cameraZoomOut.ResetZoom();
+
+			GUILayout.Space(5);
+			Controls.FeatureToggle(ModuleManager.autoEvadeTeleport, "Auto Evade Teleport");
+			GUILayout.Label($"  Danger radius: {ModuleManager.autoEvadeTeleport.DangerRadius:F1}u");
+			ModuleManager.autoEvadeTeleport.DangerRadius = Mathf.Round(GUILayout.HorizontalSlider(ModuleManager.autoEvadeTeleport.DangerRadius, 1f, 10f) * 10f) / 10f;
+			GUILayout.Label($"  Cooldown: {ModuleManager.autoEvadeTeleport.Cooldown:F1}s");
+			ModuleManager.autoEvadeTeleport.Cooldown = Mathf.Round(GUILayout.HorizontalSlider(ModuleManager.autoEvadeTeleport.Cooldown, 0.5f, 10f) * 10f) / 10f;
+			ModuleManager.autoEvadeTeleport.Notify = GUILayout.Toggle(ModuleManager.autoEvadeTeleport.Notify, "  Notify when evading");
+			ModuleManager.autoEvadeTeleport.OnlyWhenAlive = GUILayout.Toggle(ModuleManager.autoEvadeTeleport.OnlyWhenAlive, "  Only while alive");
 			GUILayout.Space(5);
 			Controls.FeatureToggle(ModuleManager.fpsUnlocker, "FPS Unlocker");
 			GUILayout.Label($"  Target FPS: {ModuleManager.fpsUnlocker.TargetFps}");

@@ -19,6 +19,38 @@ namespace HydraMenu.modules.self
 
 		private bool resolutionChangeNeeded;
 
+		// Adjustable zoom (vanilla orthographic size is 3)
+		public float ZoomStep { get; set; } = 1f;     // how much one scroll notch changes the zoom
+		public float MaxZoom { get; set; } = 20f;     // upper limit for the orthographic size
+		public float TargetZoom { get; set; } = 3f;   // live zoom value, also settable from the menu
+
+		// Applies an exact zoom level to both cameras (used by the menu slider and the scroll wheel)
+		public void SetZoom(float size)
+		{
+			try
+			{
+				Camera mainCamera = Camera.main;
+				HudManager hudManager = HudManager.Instance;
+				if(mainCamera == null || hudManager == null || hudManager.UICamera == null) return;
+
+				size = Mathf.Clamp(size, 3f, Mathf.Max(3f, MaxZoom));
+				TargetZoom = size;
+
+				mainCamera.orthographicSize = size;
+				hudManager.UICamera.orthographicSize = size;
+
+				resolutionChangeNeeded = true;
+
+				AdjustResolution();
+			}
+			catch { }
+		}
+
+		public void ResetZoom()
+		{
+			SetZoom(3f);
+		}
+
 		public void OnUpdate()
 		{
 			try
@@ -34,10 +66,15 @@ namespace HydraMenu.modules.self
 
 					resolutionChangeNeeded = true;
 
+					float size = mainCamera.orthographicSize;
+
 					if(Input.GetAxis("Mouse ScrollWheel") < 0f)
 					{
-						mainCamera.orthographicSize++;
-						hudManager.UICamera.orthographicSize++;
+						size = Mathf.Clamp(mainCamera.orthographicSize + Instance.ZoomStep, 3f, Mathf.Max(3f, Instance.MaxZoom));
+
+						mainCamera.orthographicSize = size;
+						hudManager.UICamera.orthographicSize = size;
+						Instance.TargetZoom = size;
 						AdjustResolution();
 					}
 					else if(Input.GetAxis("Mouse ScrollWheel") > 0f)
@@ -45,8 +82,11 @@ namespace HydraMenu.modules.self
 						// Never go below the default orthographicSize: 3f
 						if(!(mainCamera.orthographicSize > 3f)) return;
 
-						mainCamera.orthographicSize--;
-						hudManager.UICamera.orthographicSize--;
+						size = Mathf.Clamp(mainCamera.orthographicSize - Instance.ZoomStep, 3f, Mathf.Max(3f, Instance.MaxZoom));
+
+						mainCamera.orthographicSize = size;
+						hudManager.UICamera.orthographicSize = size;
+						Instance.TargetZoom = size;
 						AdjustResolution();
 					}
 				}
@@ -56,6 +96,7 @@ namespace HydraMenu.modules.self
 
 					mainCamera.orthographicSize = 3f;
 					hudManager.UICamera.orthographicSize = 3f;
+					Instance.TargetZoom = 3f;
 
 					if(resolutionChangeNeeded)
 					{

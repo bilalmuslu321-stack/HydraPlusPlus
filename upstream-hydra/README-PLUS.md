@@ -42,6 +42,14 @@ Four new tabs were added: **ESP**, **Chat**, **Logging**, **Anti-Bot**. The rema
 | Host | 3 | AntiBot, NoOptionsLimits, SkipMeeting |
 | Spoofer | 1 | SpoofAprilFoolsDate |
 
+## ESP and self-tuning options (latest)
+
+- **Camera Zoom Out is now adjustable.** Three new settings on the Self tab: `Zoom step` (0.5 - 3 per scroll notch), `Max zoom` (6 - 30) and a `Zoom level` slider that applies an exact orthographic size together with a `Reset Zoom` button. The floor stays at the vanilla 3f, both cameras (main and UI) are kept in sync, and `ResolutionManager::ResolutionChanged` is still invoked after every change.
+- **Player Tracers are fully configurable from the ESP tab.** The existing props are now exposed in the menu: Crewmates, Impostors, Ghosts, Dead bodies, use-player-colours, colour-by-distance and hide-in-lobby. A new `LineWidth` setting (0.02 - 0.3) replaces the hardcoded `0.02f` start/end width for both ends of every tracer.
+- **Only show impostors.** A new filter on the Visual tab (`OnlyImpostors`) hides every non-impostor from the marker ESP; it is persisted in the config and ignored when roles are not available yet (lobby).
+- **Dead Body ESP (bodies only).** New `BodyEsp` module on the ESP tab: it draws a marker with the victim's name and the distance for every *unreported* body only, and never for living players. Bodies are found through the vanilla `DeadBody` tag, so reported bodies disappear by themselves. Options: show victim name, show distance.
+- **Auto Evade Teleport.** New `AutoEvadeTeleport` module on the Self tab: it watches the nearest *living impostor* and, once one is closer than `Danger radius` (1 - 10 u), snaps the local player to the map teleport point farthest from that impostor. Settings: danger radius, `Cooldown` (0.5 - 10 s), `Notify when evading`, `Only while alive`. Uses `Teleporter.GetTeleportLocations()`/`Teleporter.TeleportTo()` so it works on every map, throttles its scan to 0.1 s, does nothing during meetings or without a `ShipStatus`, and only ever moves the local player (a single `SnapTo` RPC).
+
 ## Menu customization
 
 - **Header:** the window title now reads `HydraPlusPlus 1.0` instead of the assembly name/version.
@@ -77,7 +85,7 @@ The 61 existing modules and 13 routines were not re-ported, nor were their Malum
 ### Verification status (this version)
 
 - Not compiled: the build environment has no `dotnet` and no access to the NuGet feeds (`api.nuget.org`, `nuget.bepinex.dev`, `nuget.samboy.dev`).
-- Syntax: all 252 `.cs` files under `src/` parse cleanly with the tree-sitter C# parser; `ModuleManager` fields and `moduleList` entries match one-to-one, and every `ModuleManager.<field>` reference in the menu resolves.
+- Syntax: all 255 `.cs` files under `src/` parse cleanly with the tree-sitter C# parser; `ModuleManager` fields and `moduleList` entries match one-to-one, and every `ModuleManager.<field>` reference in the menu resolves.
 - In-game behaviour is unverified: Among Us is not installed, so no feature was tested. After building, exercise the ESP/nametag, Logging and Anti-Bot tabs separately in a private lobby.
 
 See `BUILD-DLL.md` for the build guide and the helper scripts `build-dll.ps1` / `build-dll.sh`.
