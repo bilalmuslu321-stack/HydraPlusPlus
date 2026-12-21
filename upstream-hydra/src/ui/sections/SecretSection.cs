@@ -29,7 +29,9 @@ namespace HydraMenu.ui.sections
 			"i am the impostor (source: my heart)",
 			"venting is the new cardio",
 			"among us but every kill makes the menu bigger",
-			"this tab does literally nothing and that is the point"
+			"this tab does literally nothing and that is the point",
+			"say gex 🗿",
+			"born goy oy po-------"
 		};
 
 		private static readonly string[] SusVerdicts =
@@ -87,6 +89,16 @@ namespace HydraMenu.ui.sections
 			if(GUILayout.Button("hydra menu plus cool"))
 			{
 				Say("hydra menu plus cool 😎");
+			}
+
+			if(GUILayout.Button("say gex"))
+			{
+				Say("say gex 🗿 (this button is scientifically proven to do nothing)");
+			}
+
+			if(GUILayout.Button("born goy oy po-------"))
+			{
+				Say("born goy oy po------- ??? do not search this. it is not a thing. it never was.");
 			}
 
 			if(GUILayout.Button("sus detector"))

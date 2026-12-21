@@ -42,7 +42,16 @@ Four new tabs were added: **ESP**, **Chat**, **Logging**, **Anti-Bot**. The rema
 | Host | 3 | AntiBot, NoOptionsLimits, SkipMeeting |
 | Spoofer | 1 | SpoofAprilFoolsDate |
 
-## ESP and self-tuning options (latest)
+## Music player, HUD and quality-of-life (latest+1)
+
+- **Local music player.** `General > Open Music Player` opens a floating window (it keeps working while the menu is closed). Tracks are read from `<BepInEx>/plugins/HydraMusic` (created on first use, opened with the "Open folder" button); `.mp3`, `.ogg` and `.wav` are supported. Controls: play/pause, stop, previous, next (skip), seek slider, `mm:ss / mm:ss` time display, volume, loop playlist, shuffle, playlist list with one-click jumping, refresh and a "Notify when the track changes" toggle. Files are decoded through `UnityWebRequestMultimedia` on a `file://` URL (`AudioType.MPEG` / `OGGVORBIS` / `WAV`), so no extra decoder DLL is required, and playback runs on its own 2D `AudioSource` that survives scene changes. The window is driven from `MainUI.OnGUI` (`MusicPlayer.Tick()` is frame-guarded) because `Update` has no `Event.current`.
+- **Now-playing HUD.** The bottom-right corner shows `♪ track  time / length` while a track is loaded (`MusicPlayer.ShowHud`). It is drawn from `MainUI.OnGUI`, so it is visible with the menu closed.
+- **Extra HUD** (`ExtraHud` module, ESP tab > HUD): coordinates of the local player, movement speed in units/second, player counts (total / alive / dead) and the current map name, with a font-size slider. Read-only, stacked bottom-right above the music line.
+- **FPS Unlocker** now allows up to **1000** FPS (was 240); the slider on the Self tab matches.
+- **Auto Fix Sabotages** (`AutoFixSabotages`, Sabotage tab): repairs every active sabotage of the current map as soon as it starts (`Sabotage.IsSabotageActive` + `Sabotage.FixSabotage`), with a `Reaction delay` slider (0.1 - 5 s), "Only reactor/oxygen", "Also unlock doors" and a notification toggle. It does not run in the lobby or during meetings, and it only sends vanilla repair RPCs.
+- **Sussy tab:** two new harmless joke buttons, `say gex` and `born goy oy po-------` (notification only), both also added to the random "sussy mode" line pool.
+
+## ESP and self-tuning options
 
 - **Camera Zoom Out is now adjustable.** Three new settings on the Self tab: `Zoom step` (0.5 - 3 per scroll notch), `Max zoom` (6 - 30) and a `Zoom level` slider that applies an exact orthographic size together with a `Reset Zoom` button. The floor stays at the vanilla 3f, both cameras (main and UI) are kept in sync, and `ResolutionManager::ResolutionChanged` is still invoked after every change.
 - **Player Tracers are fully configurable from the ESP tab.** The existing props are now exposed in the menu: Crewmates, Impostors, Ghosts, Dead bodies, use-player-colours, colour-by-distance and hide-in-lobby. A new `LineWidth` setting (0.02 - 0.3) replaces the hardcoded `0.02f` start/end width for both ends of every tracer.
@@ -85,7 +94,7 @@ The 61 existing modules and 13 routines were not re-ported, nor were their Malum
 ### Verification status (this version)
 
 - Not compiled: the build environment has no `dotnet` and no access to the NuGet feeds (`api.nuget.org`, `nuget.bepinex.dev`, `nuget.samboy.dev`).
-- Syntax: all 255 `.cs` files under `src/` parse cleanly with the tree-sitter C# parser; `ModuleManager` fields and `moduleList` entries match one-to-one, and every `ModuleManager.<field>` reference in the menu resolves.
+- Syntax: all 259 `.cs` files under `src/` parse cleanly with the tree-sitter C# parser; `ModuleManager` fields and `moduleList` entries match one-to-one, and every `ModuleManager.<field>` reference in the menu resolves.
 - In-game behaviour is unverified: Among Us is not installed, so no feature was tested. After building, exercise the ESP/nametag, Logging and Anti-Bot tabs separately in a private lobby.
 
 See `BUILD-DLL.md` for the build guide and the helper scripts `build-dll.ps1` / `build-dll.sh`.

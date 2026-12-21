@@ -63,7 +63,7 @@ namespace HydraMenu.ui.sections
 			GUILayout.Space(5);
 			Controls.FeatureToggle(ModuleManager.fpsUnlocker, "FPS Unlocker");
 			GUILayout.Label($"  Target FPS: {ModuleManager.fpsUnlocker.TargetFps}");
-			ModuleManager.fpsUnlocker.TargetFps = (int)GUILayout.HorizontalSlider(ModuleManager.fpsUnlocker.TargetFps, 30, 240);
+			ModuleManager.fpsUnlocker.TargetFps = (int)GUILayout.HorizontalSlider(ModuleManager.fpsUnlocker.TargetFps, 30, 1000);
 			Controls.FeatureToggle(ModuleManager.colorSniper, "Color Sniper");
 			GUILayout.Label($"  Target color: {ModuleManager.colorSniper.TargetColor}");
 			ModuleManager.colorSniper.TargetColor = (byte)GUILayout.HorizontalSlider(ModuleManager.colorSniper.TargetColor, 0, 17);

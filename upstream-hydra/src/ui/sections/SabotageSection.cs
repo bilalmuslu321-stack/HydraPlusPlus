@@ -82,6 +82,12 @@ namespace HydraMenu.ui.sections
 			Controls.FeatureToggle(ModuleManager.unfixableComms, "Unfixable Comms");
 			Controls.FeatureToggle(ModuleManager.autoMovingSwitches, "Auto Moving Switches (lights never fixed)");
 			Controls.FeatureToggle(ModuleManager.autoFixCriticalSabotages, "Auto-Fix Critical Sabotages");
+			Controls.FeatureToggle(ModuleManager.autoFixSabotages, "Auto Fix Sabotages (all)");
+			GUILayout.Label($"  Reaction delay: {ModuleManager.autoFixSabotages.ReactionDelay:F1}s");
+			ModuleManager.autoFixSabotages.ReactionDelay = Mathf.Round(GUILayout.HorizontalSlider(ModuleManager.autoFixSabotages.ReactionDelay, 0.1f, 5f) * 10f) / 10f;
+			ModuleManager.autoFixSabotages.FixCriticalOnly = GUILayout.Toggle(ModuleManager.autoFixSabotages.FixCriticalOnly, "  Only reactor/oxygen");
+			ModuleManager.autoFixSabotages.UnlockDoors = GUILayout.Toggle(ModuleManager.autoFixSabotages.UnlockDoors, "  Also unlock doors");
+			ModuleManager.autoFixSabotages.Notify = GUILayout.Toggle(ModuleManager.autoFixSabotages.Notify, "  Notify when repairing");
 			Controls.FeatureToggle(ModuleManager.customSabotageTimer, "Custom Sabotage Timer (host)");
 			GUILayout.Label($"  Timer: {ModuleManager.customSabotageTimer.Seconds:F0}s");
 			ModuleManager.customSabotageTimer.Seconds = GUILayout.HorizontalSlider(ModuleManager.customSabotageTimer.Seconds, 5f, 120f);
