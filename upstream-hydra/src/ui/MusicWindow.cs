@@ -148,9 +148,9 @@ namespace HydraMenu.ui
 
 			if(MusicPlayer.Tracks.Count == 0)
 			{
-				GUILayout.Label("Supported: mp3, ogg, wav, m4a/aac (also files without an extension -", smallStyle);
-				GUILayout.Label("the content is checked). Put them in the folder above (subfolders work)", smallStyle);
-				GUILayout.Label("and press \"Refresh list\". FLAC is not decodable by Unity - convert it.", smallStyle);
+				GUILayout.Label("Supported: mp3, m4a/mp4/aac/wma, wav (files without an extension are", smallStyle);
+				GUILayout.Label("detected by content). Put them in the folder above (subfolders work) and", smallStyle);
+				GUILayout.Label("press \"Refresh list\". ogg and flac must be converted to mp3 first.", smallStyle);
 
 				if(MusicPlayer.SkippedExample.Length > 0)
 				{
