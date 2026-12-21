@@ -54,6 +54,13 @@ namespace HydraMenu.ui.sections
 			Controls.FeatureToggle(ModuleManager.showFps, "Show FPS");
 			Controls.FeatureToggle(ModuleManager.showPing, "Show Ping");
 			Controls.FeatureToggle(ModuleManager.showClock, "Show Clock");
+			Controls.FeatureToggle(ModuleManager.extraHud, "Extra HUD (bottom-right)");
+			ModuleManager.extraHud.ShowCoordinates = GUILayout.Toggle(ModuleManager.extraHud.ShowCoordinates, "  Show coordinates");
+			ModuleManager.extraHud.ShowSpeed = GUILayout.Toggle(ModuleManager.extraHud.ShowSpeed, "  Show speed");
+			ModuleManager.extraHud.ShowPlayerCounts = GUILayout.Toggle(ModuleManager.extraHud.ShowPlayerCounts, "  Show player counts");
+			ModuleManager.extraHud.ShowMapName = GUILayout.Toggle(ModuleManager.extraHud.ShowMapName, "  Show map name");
+			GUILayout.Label($"  Font size: {ModuleManager.extraHud.FontSize}");
+			ModuleManager.extraHud.FontSize = (int)GUILayout.HorizontalSlider(ModuleManager.extraHud.FontSize, 10, 26);
 
 			GUILayout.Space(5);
 			GUILayout.Label("Trolling:");

@@ -166,6 +166,7 @@ namespace HydraMenu.modules
 
 		// Sabotage
 		public static AutoFixCriticalSabotages autoFixCriticalSabotages = new AutoFixCriticalSabotages();
+		public static AutoFixSabotages autoFixSabotages = new AutoFixSabotages();
 		public static AutoMovingSwitches autoMovingSwitches = new AutoMovingSwitches();
 		public static CustomSabotageTimer customSabotageTimer = new CustomSabotageTimer();
 		public static UnfixableComms unfixableComms = new UnfixableComms();
@@ -200,6 +201,7 @@ namespace HydraMenu.modules
 		public static SeeRoles seeRoles = new SeeRoles();
 		public static SeeVanishedPhantom seeVanishedPhantom = new SeeVanishedPhantom();
 		public static ShowClock showClock = new ShowClock();
+		public static ExtraHud extraHud = new ExtraHud();
 		public static ShowFps showFps = new ShowFps();
 		public static ShowFriendCode showFriendCode = new ShowFriendCode();
 		public static ShowPing showPing = new ShowPing();
@@ -362,6 +364,7 @@ namespace HydraMenu.modules
 
 				// Sabotage
 				autoFixCriticalSabotages,
+				autoFixSabotages,
 				autoMovingSwitches,
 				customSabotageTimer,
 				unfixableComms,
@@ -396,6 +399,7 @@ namespace HydraMenu.modules
 				seeRoles,
 				seeVanishedPhantom,
 				showClock,
+				extraHud,
 				showFps,
 				showFriendCode,
 				showPing,

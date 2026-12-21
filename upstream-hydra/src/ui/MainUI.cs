@@ -1,3 +1,4 @@
+using HydraMenu.music;
 using HydraMenu.ui.sections;
 using System;
 using UnityEngine;
@@ -153,6 +154,13 @@ namespace HydraMenu.ui
 			// https://docs.unity3d.com/6000.3/Documentation/Manual/GUIScriptingGuide.html
 			EspRenderer.Render();
 			PlayerEsp.Render();
+
+			// Music is driven from OnGUI (Update has no Event.current) and is independent from
+			// the menu being visible; Tick() is frame-guarded inside
+			MusicPlayer.Tick();
+			MusicPlayer.RenderHud();
+			MusicWindow.Render();
+
 			if(!visible) return;
 
 			GUI.skin.label.fontSize = (int)(13 * scale);
