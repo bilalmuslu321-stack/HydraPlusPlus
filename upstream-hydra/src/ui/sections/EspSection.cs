@@ -41,13 +41,13 @@ namespace HydraMenu.ui.sections
 			Controls.FeatureToggle(ModuleManager.ventEsp, "Vent ESP");
 			Controls.FeatureToggle(ModuleManager.visionRangeEsp, "Vision Range ESP");
 			Controls.FeatureToggle(ModuleManager.playerRadar, "Player Radar");
+			Controls.FeatureToggle(ModuleManager.revealVotes, "Reveal Votes");
 
 			GUILayout.Space(5);
 			GUILayout.Label("Dead Bodies:");
 			Controls.FeatureToggle(ModuleManager.bodyEsp, "Dead Body ESP (bodies only)");
 			ModuleManager.bodyEsp.ShowName = GUILayout.Toggle(ModuleManager.bodyEsp.ShowName, "  Show victim name");
 			ModuleManager.bodyEsp.ShowDistance = GUILayout.Toggle(ModuleManager.bodyEsp.ShowDistance, "  Show distance");
-			Controls.FeatureToggle(ModuleManager.revealVotes, "Reveal Votes");
 
 			GUILayout.Space(5);
 			GUILayout.Label("HUD:");
