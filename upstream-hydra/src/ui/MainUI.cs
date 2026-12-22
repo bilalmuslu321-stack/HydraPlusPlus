@@ -50,7 +50,7 @@ namespace HydraMenu.ui
 		}
 
 		// UI Section Pane
-		private readonly Section[] sections = { new GeneralSection(), new MusicSection(), new CosmeticsSection(), new SelfSection(), new TrollSection(), new SabotageSection(), new HostSection(), new RolesSection(), new PlayersSection(), new MovementSection(), new VisualSection(), new ProtectionsSection(), new AnticheatSection(), new SpooferSection(), new EspSection(), new ChatSection(), new LoggingSection(), new MenuSection(), new SecretSection() };
+		private readonly Section[] sections = { new GeneralSection(), new MusicSection(), new SelfSection(), new TrollSection(), new SabotageSection(), new HostSection(), new RolesSection(), new PlayersSection(), new MovementSection(), new VisualSection(), new ProtectionsSection(), new AnticheatSection(), new SpooferSection(), new EspSection(), new ChatSection(), new LoggingSection(), new MenuSection(), new SecretSection(), new CosmeticsSection() };
 		public byte activeTab = 0;
 
 		// Running slot of the next visible tab, so hidden tabs never leave a gap and the list
