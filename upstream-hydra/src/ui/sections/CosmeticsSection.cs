@@ -158,6 +158,8 @@ namespace HydraMenu.ui.sections
 			if(GUILayout.Button("Refresh item list")) CosmeticCatalog.Invalidate();
 		}
 
+		// Controls.HorizontalListSlider works on the value itself (it looks the current value up
+		// in the list), so the id is fed in and the resulting index is looked up again.
 		private static int Slider(string label, List<string> items, int index)
 		{
 			if(items == null || items.Count == 0) return index;
@@ -166,7 +168,10 @@ namespace HydraMenu.ui.sections
 
 			GUILayout.Label($"{label}: {items[index]}");
 
-			return Controls.HorizontalListSlider(items, index);
+			string selected = Controls.HorizontalListSlider<string>(items, items[index]);
+			int newIndex = items.IndexOf(selected);
+
+			return newIndex >= 0 ? newIndex : index;
 		}
 
 		private static int CurrentColor()
