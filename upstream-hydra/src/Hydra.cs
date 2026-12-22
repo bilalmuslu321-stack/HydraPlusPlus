@@ -67,6 +67,39 @@ internal class Hydra : BasePlugin
 
 			string fileName = simpleName + ".dll";
 
+			// 0. embedded inside HydraMenu.dll (the normal case: nothing to copy anywhere)
+			try
+			{
+				System.IO.Stream resource = typeof(Hydra).Assembly.GetManifestResourceStream(fileName);
+
+				if(resource != null)
+				{
+					byte[] data;
+
+					using(resource)
+					{
+						data = new byte[resource.Length];
+						int offset = 0;
+
+						while(offset < data.Length)
+						{
+							int read = resource.Read(data, offset, data.Length - offset);
+
+							if(read <= 0) break;
+
+							offset += read;
+						}
+					}
+
+					if(data.Length > 0)
+					{
+						Log.LogInfo($"[Music] loading embedded {fileName}");
+						return Assembly.Load(data);
+					}
+				}
+			}
+			catch { }
+
 			// 1. next to HydraMenu.dll (the normal place)
 			// 2. anywhere else inside the BepInEx tree (so dropping the DLLs in plugins or a
 			//    subfolder also works - nobody has to figure out the exact spot)

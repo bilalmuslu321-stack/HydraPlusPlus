@@ -7,6 +7,8 @@ namespace HydraMenu.ui.sections
 	{
 		public ChatSection() : base("Chat") { }
 
+		private static float FeatureWidth { get { return 240f * MainUI.scale; } }
+
 		public override void Render()
 		{
 			Controls.FeatureToggle(ModuleManager.enableChat, "Enable Chat");
@@ -29,7 +31,11 @@ namespace HydraMenu.ui.sections
 			GUILayout.Label("Chat Spam:");
 			Controls.FeatureToggle(ModuleManager.chatSpam, "Enabled");
 			GUILayout.Label($"Message: {(string.IsNullOrEmpty(ModuleManager.chatSpam.Message) ? "(empty)" : ModuleManager.chatSpam.Message)}");
-			ModuleManager.chatSpam.Message = GUILayout.TextField(ModuleManager.chatSpam.Message);
+			// GUILayout.TextField(text) goes through the Il2CppReferenceArray<GUILayoutOption>
+			// overload, which is not usable from IL2CPP ("Method unstripping failed"), so the
+			// rect based GUI.TextField is used instead.
+			Rect messageRect = GUILayoutUtility.GetRect(FeatureWidth, 20f * MainUI.scale);
+			ModuleManager.chatSpam.Message = GUI.TextField(messageRect, ModuleManager.chatSpam.Message ?? "");
 			GUILayout.Label($"Interval: {ModuleManager.chatSpam.Interval:F2}s");
 			ModuleManager.chatSpam.Interval = GUILayout.HorizontalSlider(ModuleManager.chatSpam.Interval, 0.1f, 10f);
 		}

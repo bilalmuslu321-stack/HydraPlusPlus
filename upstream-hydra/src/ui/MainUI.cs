@@ -53,6 +53,11 @@ namespace HydraMenu.ui
 		private readonly Section[] sections = { new GeneralSection(), new MusicSection(), new SelfSection(), new TrollSection(), new SabotageSection(), new HostSection(), new RolesSection(), new PlayersSection(), new MovementSection(), new VisualSection(), new ProtectionsSection(), new AnticheatSection(), new SpooferSection(), new EspSection(), new ChatSection(), new LoggingSection(), new AntiBotSection(), new MenuSection(), new SecretSection() };
 		public byte activeTab = 0;
 
+		// Running slot of the next visible tab, so hidden tabs never leave a gap and the list
+		// always fits inside the window (19 tabs at 25px would overflow 450px)
+		private int tabSlot;
+		private float tabHeight = 25f;
+
 		public static Vector2 SectionListSize
 		{
 			get { return new Vector2(100 * scale, WindowSize.y - HeaderSize.y); }
@@ -167,6 +172,19 @@ namespace HydraMenu.ui
 
 			// Render UI box
 			GUI.Box(new Rect(windowPosition.x, windowPosition.y, WindowSize.x, WindowSize.y), MenuTitle, Styles.MainBox);
+
+			// Compact the tab list so every tab (including the unlocked joke tab) stays inside
+			// the window, no matter how many sections there are
+			int visibleTabs = 0;
+
+			for(byte i = 0; i < sections.Length; i++)
+			{
+				if(!sections[i].Hidden) visibleTabs++;
+			}
+
+			float listHeight = WindowSize.y - HeaderSize.y;
+			tabHeight = Mathf.Min(SectionButtonSize.y, listHeight / Mathf.Max(1, visibleTabs));
+			tabSlot = 0;
 
 			for(byte i = 0; i < sections.Length; i++)
 			{
@@ -316,10 +334,12 @@ namespace HydraMenu.ui
 		{
 			Rect rect = new Rect(
 				SectionListPosition.x,
-				SectionListPosition.y + (position * SectionButtonSize.y),
+				SectionListPosition.y + (tabSlot * tabHeight),
 				SectionButtonSize.x,
-				SectionButtonSize.y
+				tabHeight
 			);
+
+			tabSlot++;
 
 			GUIStyle style = activeTab == position ? Styles.SectionBoxActive : Styles.SectionBox;
 			if(GUI.Button(rect, PlusSettings.Tab(section.name), style))

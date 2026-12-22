@@ -49,23 +49,23 @@ dotnet restore .\src\HydraMenu.csproj
 dotnet build   .\src\HydraMenu.csproj -c Release --no-restore
 ```
 
-## Extra DLLs for the music player (optional but recommended)
+## Music player dependencies
 
 The `HydraMusic` songs folder is created automatically when the plugin loads, so no manual folder setup is needed.
 
-The music player decodes songs with **NAudio** (Windows Media Foundation). The build output folder already contains them; copy these three files **next to `HydraMenu.dll`** in `BepInEx/plugins`:
+The music player decodes songs with **NAudio** (Windows Media Foundation). The three assemblies are **embedded inside `HydraMenu.dll`** by the build, so you only copy `HydraMenu.dll` - no extra files:
 
 ```
-NAudio.Core.dll
-NAudio.Wasapi.dll
-NAudio.WinMM.dll
+NAudio.Core.dll      -> embedded as a resource
+NAudio.Wasapi.dll    -> embedded as a resource
+NAudio.WinMM.dll     -> embedded as a resource
 ```
 
-`Hydra.Load()` registers an `AssemblyResolve` handler that loads them from the plugin folder first and then searches the whole `BepInEx` tree recursively, so dropping the three files anywhere under `BepInEx` is enough. Without them the plugin still loads: the player falls back to the Windows MCI backend, which plays mp3/wav (and m4a only where a DirectShow decoder exists) and refuses ogg/flac.
+`Hydra.Load()` registers an `AssemblyResolve` handler that loads the embedded copies first, then looks in the plugin folder and finally walks the whole `BepInEx` tree. Without them the plugin still loads: the player falls back to the Windows MCI backend, which plays mp3/wav (and m4a only where a DirectShow decoder exists) and refuses ogg/flac.
 
 ## Installation
 
-Copy `HydraMenu.dll` (and the three `NAudio*.dll` files above) into the `BepInEx/plugins` folder of a compatible **BepInEx 6 IL2CPP (x64)** install. The plugin id is the same as the original Hydra (`com.mrd.hydramenu`), so do not load both at once.
+Copy `HydraMenu.dll` into the `BepInEx/plugins` folder of a compatible **BepInEx 6 IL2CPP (x64)** install. Nothing else is needed - the NAudio assemblies are inside it. The plugin id is the same as the original Hydra (`com.mrd.hydramenu`), so do not load both at once.
 
 ## If the first build fails
 

@@ -16,7 +16,7 @@ $dll = Join-Path $PSScriptRoot "src\bin\$Configuration\net6.0\HydraMenu.dll"
 if (Test-Path $dll) {
     Write-Host "==> Hazir: $dll" -ForegroundColor Green
     Write-Host "    BepInEx/plugins icine kopyalayin (orijinal Hydra.dll ile birlikte kullanmayin)."
-    Write-Host "    Muzik calar icin NAudio.Core.dll, NAudio.Wasapi.dll, NAudio.WinMM.dll dosyalarini da ayni klasore kopyalayin."
+    Write-Host "    Muzik calar icin ekstra dosya gerekmiyor: NAudio HydraMenu.dll icine gomuldu."
 } else {
     Write-Warning "Derleme basarili gorunuyor ama DLL bulunamadi: $dll"
     exit 1
