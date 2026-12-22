@@ -146,9 +146,9 @@ namespace HydraMenu
 			string ventName = MapAssets.GetVents().GetValueOrDefault(ventId, "vent");
 			string targetName = target != null && target.Data != null ? target.Data.PlayerName : "the player";
 
-			if(target != null && target != PlayerControl.LocalPlayer) TeleportPlayerTo(target, position);
+			if(target != null && target != PlayerControl.LocalPlayer) Teleporter.TeleportPlayerTo(target, position);
 
-			TeleportTo(position);
+			Teleporter.TeleportTo(position);
 
 			Hydra.notifications.Send("Kidnap", $"{targetName} and you are now at {ventName}.", 5);
 		}
