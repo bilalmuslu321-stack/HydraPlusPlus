@@ -13,3 +13,4 @@ dotnet build src/HydraMenu.csproj -c "$CONFIG" --no-restore
 
 echo "==> Hazir: src/bin/$CONFIG/net6.0/HydraMenu.dll"
 echo "    BepInEx/plugins icine kopyalayin (orijinal Hydra.dll ile birlikte kullanmayin)."
+echo "    Muzik calar icin NAudio.Core.dll, NAudio.Wasapi.dll, NAudio.WinMM.dll dosyalarini da ayni klasore kopyalayin."

@@ -9,19 +9,27 @@ using UnityEngine;
 namespace HydraMenu.music
 {
 	// Local music player for Windows. Songs are read from a "HydraMusic" folder inside
-	// BepInEx/plugins (see Folder) and played through the Windows MCI media interface
-	// (winmm.dll), NOT through Unity.
+	// BepInEx/plugins (see Folder) and played through one of two backends:
 	//
-	// Why MCI: Unity's runtime audio loading needs UnityWebRequestMultimedia + the
-	// DownloadHandlerAudioClip(string, AudioType) constructor, and that constructor is not
-	// present in the Among Us interop assemblies ("Method not found" at runtime). MCI is part
-	// of every Windows install, decodes mp3 / m4a / mp4 audio / wav / wma through the system
-	// codecs, and gives us position/length queries for the time display.
+	//   1. NAudio (MediaFoundationReader + WaveOutEvent) - Windows Media Foundation decodes
+	//      mp3, m4a/aac/mp4, wma, wav, ogg and flac. This is the primary backend.
+	//   2. Windows MCI (winmm.dll) - fallback when the NAudio assemblies are not next to
+	//      HydraMenu.dll. Handles mp3/wav/m4a where a DirectShow decoder exists, but cannot
+	//      open ogg/flac and often fails on m4a on modern Windows.
 	//
-	// Everything runs on the main thread from Tick() (called by MainUI.OnGUI), so no threads
-	// and no coroutines are involved.
+	// Unity's own runtime audio loading is NOT used: DownloadHandlerAudioClip(string,
+	// AudioType) does not exist in the Among Us interop assemblies ("Method not found").
+	//
+	// Everything runs on the main thread from Tick() (called by MainUI.OnGUI).
 	internal static class MusicPlayer
 	{
+		private enum Backend
+		{
+			None,
+			Naudio,
+			Mci
+		}
+
 		private enum AudioFormat
 		{
 			Unknown,
@@ -36,7 +44,7 @@ namespace HydraMenu.music
 		private const string FolderName = "HydraMusic";
 		private const int MaxTracks = 500;
 
-		// Options (kept for the session; the panel has all the controls)
+		// Options (kept for the session; the Music tab has all the controls)
 		public static float Volume = 0.6f;
 		public static bool Loop = true;
 		public static bool Shuffle = false;
@@ -47,23 +55,29 @@ namespace HydraMenu.music
 
 		private static readonly Dictionary<string, AudioFormat> typeCache = new Dictionary<string, AudioFormat>(StringComparer.OrdinalIgnoreCase);
 
+		private static Backend backend = Backend.None;
+		private static bool naudioBroken;
+
 		private static string folder;
 		private static string status = "no track loaded";
 		private static string skippedExample;
 		private static int index = -1;
 		private static int skippedFiles;
 		private static int lastTickFrame = -1;
-		private static int volumeApplied = -1;
-		private static bool opened;
-		private static bool paused;
 		private static bool started;
-		private static bool volumeUnsupported;
+		private static bool paused;
 		private static float startedAt;
 		private static float lastScan = -1f;
 		private static float lastPositionQuery = -1f;
 		private static float lastModeQuery = -1f;
+
+		// MCI-only state
+		private static bool opened;
+		private static bool volumeUnsupported;
+		private static int volumeApplied = -1;
 		private static int lengthMs;
 		private static int positionMs;
+
 		private static GUIStyle hudStyle;
 
 		// ------------------------------------------------------------------ winmm
@@ -90,16 +104,12 @@ namespace HydraMenu.music
 				int code = mciSendString(command, buffer, buffer.Capacity, IntPtr.Zero);
 				response = buffer.ToString();
 
-				if(code != 0)
-				{
-					Hydra.Log?.LogWarning($"[Music] mci '{command}' -> {code} ({ErrorText(code)})");
-				}
+				if(code != 0) Hydra.Log?.LogWarning($"[Music] mci '{command}' -> {code} ({ErrorText(code)})");
 
 				return code;
 			}
 			catch(Exception exception)
 			{
-				status = $"mci unavailable: {exception.Message}";
 				Hydra.Log?.LogError($"[Music] mci call failed: {exception}");
 				return -1;
 			}
@@ -122,7 +132,6 @@ namespace HydraMenu.music
 			string response;
 
 			if(Send(command, out response) != 0) return -1;
-
 			if(int.TryParse(response.Trim(), out int value)) return value;
 
 			return -1;
@@ -152,7 +161,6 @@ namespace HydraMenu.music
 			}
 		}
 
-		// Every place we are willing to look, in priority order
 		private static List<string> CandidateFolders()
 		{
 			List<string> candidates = new List<string>();
@@ -189,7 +197,7 @@ namespace HydraMenu.music
 			}
 			catch { }
 
-			Add(FolderName); // last resort: relative to the game's working directory
+			Add(FolderName);
 
 			return candidates;
 		}
@@ -257,7 +265,6 @@ namespace HydraMenu.music
 
 		// ------------------------------------------------------------------ detection
 
-		// Extension first, file content second: downloaded songs often have no extension at all
 		private static AudioFormat DetectType(string path)
 		{
 			string extension = Path.GetExtension(path);
@@ -311,12 +318,6 @@ namespace HydraMenu.music
 			return AudioFormat.Unknown;
 		}
 
-		private static string MciTypeFor(AudioFormat format)
-		{
-			// waveaudio is the plain wave device; everything else goes through DirectShow
-			return format == AudioFormat.Wav ? "type waveaudio" : "type mpegvideo";
-		}
-
 		// ------------------------------------------------------------------ scan
 
 		private static void ScanFolder(string root, bool recursive, ref int scanned)
@@ -335,12 +336,12 @@ namespace HydraMenu.music
 
 					AudioFormat format = DetectType(file);
 
-					if(format == AudioFormat.Unknown || format == AudioFormat.Flac)
+					if(format == AudioFormat.Unknown)
 					{
 						skippedFiles++;
 
 						if(skippedExample == null) skippedExample = Path.GetFileName(file);
-						if(skippedFiles <= 10) Hydra.Log?.LogInfo($"[Music] skipped (not supported): {Path.GetFileName(file)}");
+						if(skippedFiles <= 10) Hydra.Log?.LogInfo($"[Music] skipped (not audio): {Path.GetFileName(file)}");
 
 						continue;
 					}
@@ -379,7 +380,6 @@ namespace HydraMenu.music
 				int scanned = 0;
 				ScanFolder(folder, true, ref scanned);
 
-				// Last resort: the whole plugins tree
 				if(Tracks.Count == 0)
 				{
 					string plugins = PluginsRoot();
@@ -390,7 +390,7 @@ namespace HydraMenu.music
 				Tracks.Sort(StringComparer.OrdinalIgnoreCase);
 
 				status = Tracks.Count == 0
-					? $"no playable audio found ({skippedFiles} skipped) - mp3/m4a/wav"
+					? $"no audio files found ({skippedFiles} skipped)"
 					: $"{Tracks.Count} track(s) found";
 
 				Hydra.Log?.LogInfo($"[Music] folder={folder} tracks={Tracks.Count} skipped={skippedFiles}");
@@ -425,11 +425,8 @@ namespace HydraMenu.music
 		public static bool Loading { get { return false; } }
 		public static bool HasTrack { get { return index >= 0 && index < Tracks.Count; } }
 		public static bool IsPaused { get { return paused; } }
-
-		public static bool IsPlaying
-		{
-			get { return opened && started && !paused; }
-		}
+		public static bool IsPlaying { get { return backend != Backend.None && started && !paused; } }
+		public static string BackendName { get { return backend == Backend.Naudio ? "NAudio (Media Foundation)" : backend == Backend.Mci ? "Windows MCI" : "none"; } }
 
 		public static string CurrentTitle
 		{
@@ -438,14 +435,20 @@ namespace HydraMenu.music
 
 		public static float Duration
 		{
-			get { return lengthMs > 0 ? lengthMs / 1000f : 0f; }
+			get
+			{
+				if(backend == Backend.Naudio) return NaudioBackend.Duration;
+
+				return lengthMs > 0 ? lengthMs / 1000f : 0f;
+			}
 		}
 
 		public static float CurrentTime
 		{
 			get
 			{
-				if(!opened) return 0f;
+				if(backend == Backend.Naudio) return NaudioBackend.Position;
+				if(backend != Backend.Mci || !opened) return 0f;
 
 				// MCI queries are cheap but not free: refresh at most 4 times per second
 				if(Time.unscaledTime - lastPositionQuery > 0.25f)
@@ -468,14 +471,24 @@ namespace HydraMenu.music
 			return $"{total / 60}:{total % 60:00}";
 		}
 
-		// ------------------------------------------------------------------ playback
+		// ------------------------------------------------------------------ backends
 
-		private static void CloseDevice()
+		private static void CloseCurrent()
 		{
-			if(!opened) return;
+			if(backend == Backend.Naudio)
+			{
+				try
+				{
+					NaudioBackend.Close();
+				}
+				catch { }
+			}
+			else if(backend == Backend.Mci && opened)
+			{
+				Send($"close {Alias}");
+			}
 
-			Send($"close {Alias}");
-
+			backend = Backend.None;
 			opened = false;
 			started = false;
 			paused = false;
@@ -484,136 +497,216 @@ namespace HydraMenu.music
 			lengthMs = 0;
 		}
 
-		private static bool OpenTrack(int target)
+		private static bool TryNaudio(string path)
 		{
-			if(target < 0 || target >= Tracks.Count) return false;
+			if(naudioBroken) return false;
 
-			CloseDevice();
+			try
+			{
+				NaudioBackend.Open(path, Mathf.Clamp01(Volume));
 
-			string path = Tracks[target];
+				backend = Backend.Naudio;
+				Hydra.Log?.LogInfo($"[Music] NAudio opened {path}");
 
-			if(!typeCache.TryGetValue(path, out AudioFormat format)) format = DetectType(path);
+				return true;
+			}
+			catch(TypeLoadException exception)
+			{
+				naudioBroken = true;
+				Hydra.Log?.LogWarning($"[Music] NAudio not loaded ({exception.Message}) - using MCI. Copy NAudio*.dll next to HydraMenu.dll for m4a/ogg/flac support.");
+			}
+			catch(FileNotFoundException exception)
+			{
+				naudioBroken = true;
+				Hydra.Log?.LogWarning($"[Music] NAudio file missing ({exception.Message}) - using MCI.");
+			}
+			catch(BadImageFormatException exception)
+			{
+				naudioBroken = true;
+				Hydra.Log?.LogWarning($"[Music] NAudio cannot be loaded ({exception.Message}) - using MCI.");
+			}
+			catch(DllNotFoundException exception)
+			{
+				naudioBroken = true;
+				Hydra.Log?.LogWarning($"[Music] NAudio dependency missing ({exception.Message}) - using MCI.");
+			}
+			catch(Exception exception)
+			{
+				Hydra.Log?.LogWarning($"[Music] NAudio could not open this file: {exception.GetType().Name}: {exception.Message}");
+			}
 
+			try
+			{
+				NaudioBackend.Close();
+			}
+			catch { }
+
+			return false;
+		}
+
+		private static bool TryMci(string path, AudioFormat format)
+		{
 			if(format == AudioFormat.Ogg)
 			{
-				status = "ogg is not supported by the Windows player - convert to mp3";
+				status = "ogg needs NAudio (copy NAudio*.dll next to HydraMenu.dll) - or convert to mp3";
 				return false;
 			}
 
 			if(format == AudioFormat.Flac)
 			{
-				status = "flac is not supported - convert to mp3";
+				status = "flac needs NAudio (copy NAudio*.dll next to HydraMenu.dll) - or convert to mp3";
 				return false;
 			}
 
-			int code = Send($"open \"{path}\" {MciTypeFor(format)} alias {Alias}");
+			string type = format == AudioFormat.Wav ? "type waveaudio" : "type mpegvideo";
+			int code = Send($"open \"{path}\" {type} alias {Alias}");
 
 			if(code != 0)
 			{
-				opened = false;
 				status = $"cannot open {Path.GetFileName(path)}: {ErrorText(code)}";
 				return false;
 			}
 
-			index = target;
+			backend = Backend.Mci;
 			opened = true;
-			started = false;
-			paused = false;
-			positionMs = 0;
 			lengthMs = Mathf.Max(0, QueryInt($"status {Alias} length"));
-
-			ApplyVolume();
-
-			status = $"ready: {Path.GetFileName(path)}";
-			Hydra.Log?.LogInfo($"[Music] opened {path} ({format}, {lengthMs} ms)");
+			Hydra.Log?.LogInfo($"[Music] MCI opened {path} ({format}, {lengthMs} ms)");
 
 			return true;
 		}
 
-		private static void ApplyVolume()
+		private static bool OpenIndex(int target)
 		{
-			if(!opened || volumeUnsupported) return;
+			if(target < 0 || target >= Tracks.Count) return false;
 
-			int target = Mathf.RoundToInt(Mathf.Clamp01(Volume) * 1000f);
-			if(target == volumeApplied) return;
+			CloseCurrent();
 
-			int code = Send($"setaudio {Alias} volume to {target}");
+			string path = Tracks[target];
 
-			if(code == 0)
+			if(!typeCache.TryGetValue(path, out AudioFormat format)) format = DetectType(path);
+
+			index = target;
+			paused = false;
+			started = false;
+
+			if(TryNaudio(path))
 			{
-				volumeApplied = target;
-				return;
+				status = $"ready: {Path.GetFileName(path)}";
+
+				return true;
 			}
 
-			// The plain wave device has no software volume; stop trying
-			volumeUnsupported = true;
-			Hydra.Log?.LogInfo("[Music] volume control is not available for this device");
+			return TryMci(path, format);
 		}
 
 		private static void StartPlayback()
 		{
-			if(!opened) return;
+			if(backend == Backend.None) return;
 
-			int code = Send($"play {Alias}");
-
-			if(code != 0)
+			if(backend == Backend.Naudio)
 			{
-				status = $"play failed: {ErrorText(code)}";
-				return;
+				try
+				{
+					NaudioBackend.Play();
+				}
+				catch(Exception exception)
+				{
+					status = $"play failed: {exception.Message}";
+					return;
+				}
+			}
+			else
+			{
+				int code = Send($"play {Alias}");
+
+				if(code != 0)
+				{
+					status = $"play failed: {ErrorText(code)}";
+					return;
+				}
 			}
 
 			started = true;
 			paused = false;
 			startedAt = Time.unscaledTime;
-			status = $"playing {Path.GetFileName(Tracks[index])}";
+			status = $"playing {CurrentTitle}";
 
 			if(NotifyOnSwitch && Hydra.notifications != null)
 			{
-				Hydra.notifications.Send("Music", Path.GetFileNameWithoutExtension(Tracks[index]), 3);
+				Hydra.notifications.Send("Music", CurrentTitle, 3);
 			}
 		}
+
+		private static void PausePlayback()
+		{
+			if(backend == Backend.Naudio) NaudioBackend.Pause();
+			else if(backend == Backend.Mci) Send($"pause {Alias}");
+
+			paused = true;
+		}
+
+		private static void ResumePlayback()
+		{
+			if(backend == Backend.Naudio) NaudioBackend.Resume();
+			else if(backend == Backend.Mci) Send($"resume {Alias}");
+
+			paused = false;
+		}
+
+		private static void ApplyVolume()
+		{
+			if(backend == Backend.Naudio)
+			{
+				NaudioBackend.SetVolume(Mathf.Clamp01(Volume));
+
+				return;
+			}
+
+			if(backend != Backend.Mci || !opened || volumeUnsupported) return;
+
+			int target = Mathf.RoundToInt(Mathf.Clamp01(Volume) * 1000f);
+			if(target == volumeApplied) return;
+
+			if(Send($"setaudio {Alias} volume to {target}") == 0)
+			{
+				volumeApplied = target;
+
+				return;
+			}
+
+			volumeUnsupported = true;
+			Hydra.Log?.LogInfo("[Music] volume control is not available for this MCI device");
+		}
+
+		// ------------------------------------------------------------------ transport
 
 		public static void Play()
 		{
 			if(Tracks.Count == 0) Refresh();
 			if(Tracks.Count == 0) return;
 
-			if(opened)
+			if(backend == Backend.None)
 			{
-				if(paused)
-				{
-					Send($"resume {Alias}");
-					paused = false;
-				}
-				else if(!started)
-				{
-					StartPlayback();
-				}
+				if(OpenIndex(index < 0 ? 0 : index)) StartPlayback();
 
 				return;
 			}
 
-			if(OpenTrack(index < 0 ? 0 : index)) StartPlayback();
+			if(paused) ResumePlayback();
+			else if(!started) StartPlayback();
 		}
 
 		public static void TogglePause()
 		{
-			if(!opened)
+			if(backend == Backend.None)
 			{
 				Play();
+
 				return;
 			}
 
-			if(paused)
-			{
-				Send($"resume {Alias}");
-				paused = false;
-			}
-			else
-			{
-				Send($"pause {Alias}");
-				paused = true;
-			}
+			if(paused) ResumePlayback();
+			else PausePlayback();
 		}
 
 		public static void Next()
@@ -634,7 +727,7 @@ namespace HydraMenu.music
 				if(target >= Tracks.Count) target = 0;
 			}
 
-			if(OpenTrack(target)) StartPlayback();
+			if(OpenIndex(target)) StartPlayback();
 		}
 
 		public static void Previous()
@@ -645,24 +738,33 @@ namespace HydraMenu.music
 			int target = index - 1;
 			if(target < 0) target = Tracks.Count - 1;
 
-			if(OpenTrack(target)) StartPlayback();
+			if(OpenIndex(target)) StartPlayback();
 		}
 
 		public static void PlayIndex(int target)
 		{
 			if(target < 0 || target >= Tracks.Count) return;
 
-			if(OpenTrack(target)) StartPlayback();
+			if(OpenIndex(target)) StartPlayback();
 		}
 
 		public static void Stop()
 		{
-			CloseDevice();
+			CloseCurrent();
 			status = "stopped";
 		}
 
 		public static void Seek(float seconds)
 		{
+			if(backend == Backend.None) return;
+
+			if(backend == Backend.Naudio)
+			{
+				NaudioBackend.Seek(seconds);
+
+				return;
+			}
+
 			if(!opened) return;
 
 			int target = Mathf.Max(0, Mathf.RoundToInt(seconds * 1000f));
@@ -671,7 +773,6 @@ namespace HydraMenu.music
 
 			positionMs = target;
 
-			// seek pauses the device, so restart playback unless the user paused it
 			if(started && !paused) Send($"play {Alias}");
 		}
 
@@ -680,16 +781,18 @@ namespace HydraMenu.music
 			if(Loop)
 			{
 				Next();
+
 				return;
 			}
 
 			if(index + 1 < Tracks.Count)
 			{
-				if(OpenTrack(index + 1)) StartPlayback();
+				if(OpenIndex(index + 1)) StartPlayback();
+
 				return;
 			}
 
-			CloseDevice();
+			CloseCurrent();
 			status = "playlist finished";
 		}
 
@@ -712,21 +815,24 @@ namespace HydraMenu.music
 					Refresh();
 				}
 
-				if(!opened || !started) return;
+				if(backend == Backend.None || !started || paused) return;
 
 				ApplyVolume();
 
-				if(paused) return;
+				if(Time.unscaledTime - startedAt < 1f) return;
 
-				// End of track detection: MCI reports "stopped" when playback finished
+				if(backend == Backend.Naudio)
+				{
+					if(NaudioBackend.IsFinished) HandleTrackEnd();
+
+					return;
+				}
+
+				// MCI: playback finished when the device reports "stopped"
 				if(Time.unscaledTime - lastModeQuery < 0.5f) return;
 				lastModeQuery = Time.unscaledTime;
 
-				if(Time.unscaledTime - startedAt < 1f) return;
-
-				string mode = QueryString($"status {Alias} mode");
-
-				if(mode == "stopped") HandleTrackEnd();
+				if(QueryString($"status {Alias} mode") == "stopped") HandleTrackEnd();
 			}
 			catch { }
 		}

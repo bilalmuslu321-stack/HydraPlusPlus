@@ -50,7 +50,7 @@ namespace HydraMenu.ui
 		}
 
 		// UI Section Pane
-		private readonly Section[] sections = { new GeneralSection(), new SelfSection(), new TrollSection(), new SabotageSection(), new HostSection(), new RolesSection(), new PlayersSection(), new MovementSection(), new VisualSection(), new ProtectionsSection(), new AnticheatSection(), new SpooferSection(), new EspSection(), new ChatSection(), new LoggingSection(), new AntiBotSection(), new MenuSection(), new SecretSection() };
+		private readonly Section[] sections = { new GeneralSection(), new MusicSection(), new SelfSection(), new TrollSection(), new SabotageSection(), new HostSection(), new RolesSection(), new PlayersSection(), new MovementSection(), new VisualSection(), new ProtectionsSection(), new AnticheatSection(), new SpooferSection(), new EspSection(), new ChatSection(), new LoggingSection(), new AntiBotSection(), new MenuSection(), new SecretSection() };
 		public byte activeTab = 0;
 
 		public static Vector2 SectionListSize
@@ -156,10 +156,10 @@ namespace HydraMenu.ui
 			PlayerEsp.Render();
 
 			// Music is driven from OnGUI (Update has no Event.current) and is independent from
-			// the menu being visible; Tick() is frame-guarded inside
+			// the menu being visible; Tick() is frame-guarded inside. The controls live in the
+			// Music tab, only the now-playing line is drawn here.
 			MusicPlayer.Tick();
 			MusicPlayer.RenderHud();
-			MusicWindow.Render();
 
 			if(!visible) return;
 

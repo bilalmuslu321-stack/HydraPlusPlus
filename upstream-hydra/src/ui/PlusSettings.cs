@@ -44,6 +44,7 @@ namespace HydraMenu.ui
 				Language.Turkish, L(
 					"General", "Genel", "Self", "Kendim", "Troll", "Troll", "Sabotage", "Sabotaj", "Host", "Kurucu",
 					"Roles", "Roller", "Players", "Oyuncular", "Movement", "Hareket", "Visual", "Görsel",
+					"Music", "Müzik", 
 					"Protections", "Koruma", "Anticheat", "Anticheat", "Spoofer", "Spoofer", "ESP", "ESP",
 					"Chat", "Sohbet", "Logging", "Günlük", "Anti-Bot", "Anti-Bot", "Menu", "Menü", "Sussy", "Sussy",
 					"Language", "Dil", "Disable Notifications", "Bildirimleri kapat",
@@ -56,6 +57,7 @@ namespace HydraMenu.ui
 				Language.German, L(
 					"General", "Allgemein", "Self", "Selbst", "Troll", "Troll", "Sabotage", "Sabotage", "Host", "Host",
 					"Roles", "Rollen", "Players", "Spieler", "Movement", "Bewegung", "Visual", "Visuell",
+					"Music", "Musik", 
 					"Protections", "Schutz", "Anticheat", "Anticheat", "Spoofer", "Spoofer", "ESP", "ESP",
 					"Chat", "Chat", "Logging", "Logs", "Anti-Bot", "Anti-Bot", "Menu", "Menü", "Sussy", "Sussy",
 					"Language", "Sprache", "Disable Notifications", "Benachrichtigungen deaktivieren",
@@ -68,6 +70,7 @@ namespace HydraMenu.ui
 				Language.Spanish, L(
 					"General", "General", "Self", "Yo", "Troll", "Troll", "Sabotage", "Sabotaje", "Host", "Anfitrión",
 					"Roles", "Roles", "Players", "Jugadores", "Movement", "Movimiento", "Visual", "Visual",
+					"Music", "Música", 
 					"Protections", "Protecciones", "Anticheat", "Anticheat", "Spoofer", "Spoofer", "ESP", "ESP",
 					"Chat", "Chat", "Logging", "Registros", "Anti-Bot", "Anti-Bot", "Menu", "Menú", "Sussy", "Sussy",
 					"Language", "Idioma", "Disable Notifications", "Desactivar notificaciones",
@@ -80,6 +83,7 @@ namespace HydraMenu.ui
 				Language.French, L(
 					"General", "Général", "Self", "Moi", "Troll", "Troll", "Sabotage", "Sabotage", "Host", "Hôte",
 					"Roles", "Rôles", "Players", "Joueurs", "Movement", "Mouvement", "Visual", "Visuel",
+					"Music", "Musique", 
 					"Protections", "Protections", "Anticheat", "Anticheat", "Spoofer", "Spoofer", "ESP", "ESP",
 					"Chat", "Chat", "Logging", "Journaux", "Anti-Bot", "Anti-Bot", "Menu", "Menu", "Sussy", "Sussy",
 					"Language", "Langue", "Disable Notifications", "Désactiver les notifications",
@@ -92,6 +96,7 @@ namespace HydraMenu.ui
 				Language.Italian, L(
 					"General", "Generale", "Self", "Io", "Troll", "Troll", "Sabotage", "Sabotaggio", "Host", "Host",
 					"Roles", "Ruoli", "Players", "Giocatori", "Movement", "Movimento", "Visual", "Visuale",
+					"Music", "Musica", 
 					"Protections", "Protezioni", "Anticheat", "Anticheat", "Spoofer", "Spoofer", "ESP", "ESP",
 					"Chat", "Chat", "Logging", "Log", "Anti-Bot", "Anti-Bot", "Menu", "Menu", "Sussy", "Sussy",
 					"Language", "Lingua", "Disable Notifications", "Disattiva notifiche",
@@ -104,6 +109,7 @@ namespace HydraMenu.ui
 				Language.Portuguese, L(
 					"General", "Geral", "Self", "Eu", "Troll", "Troll", "Sabotage", "Sabotagem", "Host", "Anfitrião",
 					"Roles", "Funções", "Players", "Jogadores", "Movement", "Movimento", "Visual", "Visual",
+					"Music", "Música", 
 					"Protections", "Proteções", "Anticheat", "Anticheat", "Spoofer", "Spoofer", "ESP", "ESP",
 					"Chat", "Chat", "Logging", "Registos", "Anti-Bot", "Anti-Bot", "Menu", "Menu", "Sussy", "Sussy",
 					"Language", "Idioma", "Disable Notifications", "Desativar notificações",
@@ -116,6 +122,7 @@ namespace HydraMenu.ui
 				Language.Russian, L(
 					"General", "Общее", "Self", "Себя", "Troll", "Тролль", "Sabotage", "Саботаж", "Host", "Хост",
 					"Roles", "Роли", "Players", "Игроки", "Movement", "Движение", "Visual", "Визуал",
+					"Music", "Музыка", 
 					"Protections", "Защита", "Anticheat", "Античит", "Spoofer", "Спуфер", "ESP", "ESP",
 					"Chat", "Чат", "Logging", "Логи", "Anti-Bot", "Анти-Бот", "Menu", "Меню", "Sussy", "Sussy",
 					"Language", "Язык", "Disable Notifications", "Отключить уведомления",
@@ -128,6 +135,7 @@ namespace HydraMenu.ui
 				Language.Polish, L(
 					"General", "Ogólne", "Self", "Sobie", "Troll", "Troll", "Sabotage", "Sabotaż", "Host", "Host",
 					"Roles", "Role", "Players", "Gracze", "Movement", "Ruch", "Visual", "Wizualne",
+					"Music", "Muzyka", 
 					"Protections", "Ochrona", "Anticheat", "Anticheat", "Spoofer", "Spoofer", "ESP", "ESP",
 					"Chat", "Czat", "Logging", "Logi", "Anti-Bot", "Anti-Bot", "Menu", "Menu", "Sussy", "Sussy",
 					"Language", "Język", "Disable Notifications", "Wyłącz powiadomienia",
@@ -140,6 +148,7 @@ namespace HydraMenu.ui
 				Language.Japanese, L(
 					"General", "一般", "Self", "自分", "Troll", "トロール", "Sabotage", "妨害", "Host", "ホスト",
 					"Roles", "役職", "Players", "プレイヤー", "Movement", "移動", "Visual", "表示",
+					"Music", "音楽", 
 					"Protections", "保護", "Anticheat", "アンチチート", "Spoofer", "なりすまし", "ESP", "ESP",
 					"Chat", "チャット", "Logging", "ログ", "Anti-Bot", "アンチボット", "Menu", "メニュー", "Sussy", "Sussy",
 					"Language", "言語", "Disable Notifications", "通知を無効化",

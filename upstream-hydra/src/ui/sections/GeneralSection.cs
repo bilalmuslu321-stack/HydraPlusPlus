@@ -35,9 +35,8 @@ namespace HydraMenu.ui.sections
 			GUILayout.Space(5);
 
 			GUILayout.Label("Music:");
-			if(GUILayout.Button("Open Music Player")) MusicWindow.Open();
-			GUILayout.Label($"Drop .mp3 / .ogg / .wav files into: {HydraMenu.music.MusicPlayer.Folder}");
-			GUILayout.Label("The player has play/pause, skip, seek, volume, a playlist and a now-playing HUD.");
+			GUILayout.Label("The music player has its own tab (Music). Drop your songs into:");
+			GUILayout.Label($"  {HydraMenu.music.MusicPlayer.Folder}");
 
 			GUILayout.Space(5);
 			Controls.FeatureToggle(ModuleManager.autoRejoinGame, "Automatically rejoin lobby after game end");
