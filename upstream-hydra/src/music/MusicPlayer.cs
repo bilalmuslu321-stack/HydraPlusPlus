@@ -352,16 +352,26 @@ namespace HydraMenu.music
 
 				Hydra.Log?.LogInfo($"[Music] folder ready: {path}");
 
-				try
+				// Load the embedded NAudio assemblies and prove they really work, so a broken
+				// build shows up in the log instead of as a mysterious decode error later
+				NaudioLoader.Preload();
+				bool ready = NaudioLoader.Ready;
+
+				if(ready)
 				{
-					// Touching the decoder types here proves whether the embedded NAudio copy loaded
-					Type probe = typeof(NAudio.Wave.MediaFoundationReader);
-					Hydra.Log?.LogInfo($"[Music] NAudio ready ({probe.Assembly.GetName().Name})");
+					try
+					{
+						Type probe = typeof(NAudio.Wave.MediaFoundationReader);
+						Hydra.Log?.LogInfo($"[Music] NAudio ready ({probe.Assembly.GetName().Name})");
+					}
+					catch(Exception exception)
+					{
+						ready = false;
+						Hydra.Log?.LogError($"[Music] NAudio loaded but the decoder type is missing: {exception.GetType().Name}: {exception.Message}");
+					}
 				}
-				catch(Exception exception)
-				{
-					Hydra.Log?.LogError($"[Music] NAudio NOT available: {exception.GetType().Name}: {exception.Message}");
-				}
+
+				if(!ready) status = "NAudio yuklenemedi - DLL embed edilmemis";
 			}
 			catch(Exception exception)
 			{
@@ -466,6 +476,16 @@ namespace HydraMenu.music
 		private static bool LoadIndex(int target, bool autoPlay)
 		{
 			if(target < 0 || target >= Tracks.Count) return false;
+
+			NaudioLoader.Preload();
+
+			if(!NaudioLoader.Ready)
+			{
+				status = "NAudio yuklenemedi - DLL embed edilmemis";
+				Hydra.Log?.LogError("[Music] cannot play: NAudio is not loaded");
+
+				return false;
+			}
 
 			StopPlayback(false);
 
