@@ -25,9 +25,22 @@
     <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.735" />
     <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*" />
     <!-- Audio playback for the music player: Media Foundation decoder + waveOut output.
-         Copy NAudio.Core.dll, NAudio.Wasapi.dll and NAudio.WinMM.dll next to HydraMenu.dll. -->
+         These are embedded into HydraMenu.dll, so nothing has to be copied anywhere. -->
     <PackageReference Include="NAudio.Core" Version="2.2.1" />
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
   </ItemGroup>
+
+  <!-- Embed the NAudio assemblies into HydraMenu.dll itself, so the music player needs no
+       extra files next to the DLL. Hydra.ResolvePluginAssembly loads them from these
+       resources; if the embedding did not happen it falls back to searching BepInEx. -->
+  <Target Name="EmbedNAudioAssemblies" BeforeTargets="CoreCompile" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <_NaudioAssembly Include="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)' == 'NAudio.Core' Or '%(Filename)' == 'NAudio.Wasapi' Or '%(Filename)' == 'NAudio.WinMM'" />
+      <EmbeddedResource Include="@(_NaudioAssembly)">
+        <LogicalName>%(Filename)%(Extension)</LogicalName>
+      </EmbeddedResource>
+    </ItemGroup>
+    <Message Importance="high" Text="HydraMenu: embedding @(_NaudioAssembly->Count()) NAudio assembly(ies)" />
+  </Target>
 </Project>
