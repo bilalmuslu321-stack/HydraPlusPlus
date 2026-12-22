@@ -544,10 +544,17 @@ namespace HydraMenu.music
 
 				return true;
 			}
+			// DllNotFoundException derives from TypeLoadException, so the more specific clause has
+			// to come first (otherwise CS0160)
+			catch(DllNotFoundException exception)
+			{
+				naudioBroken = true;
+				Hydra.Log?.LogWarning($"[Music] NAudio dependency missing ({exception.Message}) - using MCI.");
+			}
 			catch(TypeLoadException exception)
 			{
 				naudioBroken = true;
-				Hydra.Log?.LogWarning($"[Music] NAudio not loaded ({exception.Message}) - using MCI. Copy NAudio*.dll next to HydraMenu.dll for m4a/ogg/flac support.");
+				Hydra.Log?.LogWarning($"[Music] NAudio not loaded ({exception.Message}) - using MCI. Put NAudio*.dll anywhere inside BepInEx for m4a/ogg/flac support.");
 			}
 			catch(FileNotFoundException exception)
 			{
@@ -558,11 +565,6 @@ namespace HydraMenu.music
 			{
 				naudioBroken = true;
 				Hydra.Log?.LogWarning($"[Music] NAudio cannot be loaded ({exception.Message}) - using MCI.");
-			}
-			catch(DllNotFoundException exception)
-			{
-				naudioBroken = true;
-				Hydra.Log?.LogWarning($"[Music] NAudio dependency missing ({exception.Message}) - using MCI.");
 			}
 			catch(Exception exception)
 			{
