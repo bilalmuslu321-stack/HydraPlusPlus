@@ -51,6 +51,8 @@ dotnet build   .\src\HydraMenu.csproj -c Release --no-restore
 
 ## Extra DLLs for the music player (optional but recommended)
 
+The `HydraMusic` songs folder is created automatically when the plugin loads, so no manual folder setup is needed.
+
 The music player decodes songs with **NAudio** (Windows Media Foundation). The build output folder already contains them; copy these three files **next to `HydraMenu.dll`** in `BepInEx/plugins`:
 
 ```
@@ -59,7 +61,7 @@ NAudio.Wasapi.dll
 NAudio.WinMM.dll
 ```
 
-`Hydra.Load()` registers an `AssemblyResolve` handler that loads them from the plugin folder, so nothing else is needed. Without them the plugin still loads: the player falls back to the Windows MCI backend, which plays mp3/wav (and m4a only where a DirectShow decoder exists) and refuses ogg/flac.
+`Hydra.Load()` registers an `AssemblyResolve` handler that loads them from the plugin folder first and then searches the whole `BepInEx` tree recursively, so dropping the three files anywhere under `BepInEx` is enough. Without them the plugin still loads: the player falls back to the Windows MCI backend, which plays mp3/wav (and m4a only where a DirectShow decoder exists) and refuses ogg/flac.
 
 ## Installation
 

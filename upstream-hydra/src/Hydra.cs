@@ -51,6 +51,9 @@ internal class Hydra : BasePlugin
 
 		config.Initialize();
 
+		// Create the music folder on startup so it is always there, ready to drop songs in
+		music.MusicPlayer.Initialize();
+
 		Log.LogInfo($"Plugin {MyPluginInfo.PLUGIN_GUID} has loaded!");
 	}
 
@@ -62,13 +65,52 @@ internal class Hydra : BasePlugin
 			if(string.IsNullOrEmpty(simpleName)) return null;
 			if(!simpleName.StartsWith("NAudio")) return null;
 
-			string directory = Path.GetDirectoryName(typeof(Hydra).Assembly.Location);
-			if(string.IsNullOrEmpty(directory)) return null;
+			string fileName = simpleName + ".dll";
 
-			string path = Path.Combine(directory, simpleName + ".dll");
-			if(!File.Exists(path)) return null;
+			// 1. next to HydraMenu.dll (the normal place)
+			// 2. anywhere else inside the BepInEx tree (so dropping the DLLs in plugins or a
+			//    subfolder also works - nobody has to figure out the exact spot)
+			List<string> directories = new List<string>();
 
-			return Assembly.LoadFrom(path);
+			try
+			{
+				directories.Add(Path.GetDirectoryName(typeof(Hydra).Assembly.Location));
+			}
+			catch { }
+
+			string bepInExRoot = null;
+
+			try
+			{
+				directories.Add(Paths.PluginPath);
+
+				// BepInEx root = parent of the plugins folder (Path.GetDirectoryName keeps this
+				// independent of the exact BepInEx.Paths members available in this version)
+				string plugins = Paths.PluginPath;
+				if(!string.IsNullOrEmpty(plugins)) bepInExRoot = Path.GetDirectoryName(plugins);
+			}
+			catch { }
+
+			foreach(string directory in directories)
+			{
+				if(string.IsNullOrEmpty(directory)) continue;
+
+				string candidate = Path.Combine(directory, fileName);
+				if(File.Exists(candidate)) return Assembly.LoadFrom(candidate);
+			}
+
+			try
+			{
+				if(!string.IsNullOrEmpty(bepInExRoot) && Directory.Exists(bepInExRoot))
+				{
+					string[] matches = Directory.GetFiles(bepInExRoot, fileName, SearchOption.AllDirectories);
+
+					if(matches.Length > 0) return Assembly.LoadFrom(matches[0]);
+				}
+			}
+			catch { }
+
+			return null;
 		}
 		catch
 		{

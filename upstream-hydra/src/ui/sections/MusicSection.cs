@@ -73,8 +73,8 @@ namespace HydraMenu.ui.sections
 			if(MusicPlayer.Tracks.Count == 0)
 			{
 				GUILayout.Label("Supported: mp3, m4a/mp4/aac/wma, wav, ogg, flac (files without an extension", smallStyle);
-				GUILayout.Label("are detected by content). Put them in the folder above, subfolders work,", smallStyle);
-				GUILayout.Label("then press \"Refresh list\".", smallStyle);
+				GUILayout.Label("are detected by content). The folder is created automatically - just drop the", smallStyle);
+				GUILayout.Label("files in (subfolders work), then press \"Refresh list\".", smallStyle);
 
 				if(MusicPlayer.SkippedExample.Length > 0)
 				{
