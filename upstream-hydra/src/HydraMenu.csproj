@@ -34,7 +34,7 @@
   <!-- Embed the NAudio assemblies into HydraMenu.dll itself, so the music player needs no
        extra files next to the DLL. Hydra.ResolvePluginAssembly loads them from these
        resources; if the embedding did not happen it falls back to searching BepInEx. -->
-  <Target Name="EmbedNAudioAssemblies" BeforeTargets="CoreCompile" DependsOnTargets="ResolveReferences">
+  <Target Name="EmbedNAudioAssemblies" BeforeTargets="PrepareResources" DependsOnTargets="ResolveReferences">
     <ItemGroup>
       <_NaudioAssembly Include="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)' == 'NAudio.Core' Or '%(Filename)' == 'NAudio.Wasapi' Or '%(Filename)' == 'NAudio.WinMM'" />
       <EmbeddedResource Include="@(_NaudioAssembly)">
