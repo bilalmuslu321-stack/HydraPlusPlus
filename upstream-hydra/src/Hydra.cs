@@ -7,6 +7,8 @@ using HydraMenu.modules;
 using HydraMenu.routines;
 using HydraMenu.ui;
 using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
 using UnityEngine;
 
 namespace HydraMenu;
@@ -28,6 +30,10 @@ internal class Hydra : BasePlugin
 	{
 		Log = base.Log;
 
+		// The music player optionally uses NAudio (Media Foundation). Resolve those assemblies
+		// from the plugin folder, so HydraMenu.dll keeps working both with and without them.
+		System.AppDomain.CurrentDomain.AssemblyResolve += ResolvePluginAssembly;
+
 		mainUI = AddComponent<MainUI>();
 		notifications = AddComponent<NotificationManager>();
 		modules = AddComponent<ModuleManager>();
@@ -46,6 +52,28 @@ internal class Hydra : BasePlugin
 		config.Initialize();
 
 		Log.LogInfo($"Plugin {MyPluginInfo.PLUGIN_GUID} has loaded!");
+	}
+
+	private static Assembly ResolvePluginAssembly(object sender, System.ResolveEventArgs args)
+	{
+		try
+		{
+			string simpleName = new AssemblyName(args.Name).Name;
+			if(string.IsNullOrEmpty(simpleName)) return null;
+			if(!simpleName.StartsWith("NAudio")) return null;
+
+			string directory = Path.GetDirectoryName(typeof(Hydra).Assembly.Location);
+			if(string.IsNullOrEmpty(directory)) return null;
+
+			string path = Path.Combine(directory, simpleName + ".dll");
+			if(!File.Exists(path)) return null;
+
+			return Assembly.LoadFrom(path);
+		}
+		catch
+		{
+			return null;
+		}
 	}
 
 	public static void Eject()

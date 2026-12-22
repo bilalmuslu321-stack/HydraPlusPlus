@@ -24,5 +24,10 @@
     </PackageReference>
     <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.735" />
     <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*" />
+    <!-- Audio playback for the music player: Media Foundation decoder + waveOut output.
+         Copy NAudio.Core.dll, NAudio.Wasapi.dll and NAudio.WinMM.dll next to HydraMenu.dll. -->
+    <PackageReference Include="NAudio.Core" Version="2.2.1" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
   </ItemGroup>
 </Project>
