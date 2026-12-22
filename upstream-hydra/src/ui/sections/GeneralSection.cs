@@ -46,6 +46,11 @@ namespace HydraMenu.ui.sections
 			Controls.FeatureToggle(ModuleManager.unlockAchievements, "Unlock All Achievements");
 			Controls.FeatureToggle(ModuleManager.lobbyTimerEstimate, "Lobby Close Timer Estimate");
 
+			GUILayout.Space(8);
+			GUILayout.Label("<b>Anti-Bot</b> (moved here from its own tab)");
+			AntiBotSection.RenderBody();
+
+			GUILayout.Space(8);
 			if(GUILayout.Button("Clear Notifications"))
 			{
 				Hydra.notifications.ClearNotifications();

@@ -1,5 +1,6 @@
 ﻿using AmongUs.GameOptions;
 using Hazel;
+using HydraMenu.assets;
 using HydraMenu.modules;
 using HydraMenu.network;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
@@ -104,6 +105,52 @@ namespace HydraMenu
 			batch.QueueSetPetStr(PlayerControl.LocalPlayer, outfit.PetId);
 
 			batch.FinishBatch();
+		}
+
+		// Randomizes only the cosmetics (hat / visor / skin / pet, and the color when asked for).
+		// Used by the "randomize at round start" module.
+		public static void RandomizeCosmeticsOnly(bool includeColor)
+		{
+			PlayerControl local = PlayerControl.LocalPlayer;
+
+			if(local == null) return;
+
+			if(includeColor) local.CmdCheckColor((byte)GetRandomUnusedColor());
+			if(allHats != null && allHats.Length > 0) local.RpcSetHat(allHats[rnd.Next(0, allHats.Length)].ProductId);
+			if(allVisors != null && allVisors.Length > 0) local.RpcSetVisor(allVisors[rnd.Next(0, allVisors.Length)].ProductId);
+			if(allSkins != null && allSkins.Length > 0) local.RpcSetSkin(allSkins[rnd.Next(0, allSkins.Length)].ProductId);
+			if(allPets != null && allPets.Length > 0) local.RpcSetPet(allPets[rnd.Next(0, allPets.Length)].ProductId);
+		}
+
+		// Teleports the given player AND the local player onto the same vent: the vent selected in
+		// the Players tab is the meeting point.
+		public static void Kidnap(PlayerControl target, int ventId)
+		{
+			if(ShipStatus.Instance == null || ShipStatus.Instance.AllVents == null)
+			{
+				Hydra.notifications.Send("Kidnap", "The game must have started in order for this feature to work.");
+
+				return;
+			}
+
+			Vent[] vents = ShipStatus.Instance.AllVents;
+
+			if(ventId < 0 || ventId >= vents.Length || vents[ventId] == null)
+			{
+				Hydra.notifications.Send("Kidnap", "That vent does not exist on this map.");
+
+				return;
+			}
+
+			Vector2 position = vents[ventId].transform.position;
+			string ventName = MapAssets.GetVents().GetValueOrDefault(ventId, "vent");
+			string targetName = target != null && target.Data != null ? target.Data.PlayerName : "the player";
+
+			if(target != null && target != PlayerControl.LocalPlayer) TeleportPlayerTo(target, position);
+
+			TeleportTo(position);
+
+			Hydra.notifications.Send("Kidnap", $"{targetName} and you are now at {ventName}.", 5);
 		}
 
 		public static void AttemptStartMeeting(PlayerControl reporter, NetworkedPlayerInfo target)
