@@ -41,7 +41,10 @@
     <_NaudioAssembly Include="$(NuGetPackageRoot)naudio.core\2.2.1\lib\netstandard2.0\NAudio.Core.dll" />
     <_NaudioAssembly Include="$(NuGetPackageRoot)naudio.wasapi\2.2.1\lib\netstandard2.0\NAudio.Wasapi.dll" />
     <_NaudioAssembly Include="$(NuGetPackageRoot)naudio.winmm\2.2.1\lib\netstandard2.0\NAudio.WinMM.dll" />
-    <EmbeddedResource Include="@(_NaudioAssembly)" Condition="Exists('%(Identity)')">
+    <!-- No per-item Exists() here: MSBuild rejects %(Identity) inside a Condition on
+         Include (MSB4190). The VerifyNaudioEmbedded target below fails with a clear error
+         instead. -->
+    <EmbeddedResource Include="@(_NaudioAssembly)">
       <LogicalName>%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
@@ -50,6 +53,10 @@
   <Target Name="VerifyNaudioEmbedded" BeforeTargets="CoreCompile">
     <Error Condition="!Exists('$(NuGetPackageRoot)naudio.core\2.2.1\lib\netstandard2.0\NAudio.Core.dll')"
            Text="HydraMenu: NAudio.Core.dll was not found under $(NuGetPackageRoot). Run 'dotnet restore' first, or check the NAudio PackageReference version." />
+    <Error Condition="!Exists('$(NuGetPackageRoot)naudio.wasapi\2.2.1\lib\netstandard2.0\NAudio.Wasapi.dll')"
+           Text="HydraMenu: NAudio.Wasapi.dll was not found under $(NuGetPackageRoot). Run 'dotnet restore' first." />
+    <Error Condition="!Exists('$(NuGetPackageRoot)naudio.winmm\2.2.1\lib\netstandard2.0\NAudio.WinMM.dll')"
+           Text="HydraMenu: NAudio.WinMM.dll was not found under $(NuGetPackageRoot). Run 'dotnet restore' first." />
     <Message Importance="high" Text="HydraMenu: embedding NAudio -> @(_NaudioAssembly)" />
   </Target>
 
