@@ -1,25 +1,26 @@
-﻿using HydraMenu.assets;
-using HydraMenu.features;
+﻿using HydraMenu.features;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace HydraMenu.modules.troll
 {
-	// Non-Host Chaos: the chaos that works without being host.
+	// Non-Host Chaos: the chaos that is safe *without* host rights.
 	//
-	// Every burst boots every player into a random vent and fires a random sabotage. The teleport
-	// goes through the ventilation system (RpcBootFromVent / the Ventilation system update), not a
-	// raw SnapTo to an arbitrary coordinate: the game (and therefore the host) accepts vent
-	// movement from any client, while a client-authoritative snap to a random world position is
-	// what the position check kicks for. That is why the scatter uses vents.
+	// A non-host can only author RPCs for its own player. Sending a vent boot or a SnapTo for
+	// somebody else (and firing sabotages) is exactly what gets the sender kicked, so this version
+	// only moves and reshuffles the local player: vent hops + random cosmetics. The "everybody
+	// into a vent" version lives in Real Chaos, where the host is allowed to do it.
+	//
+	// The sabotage switch is still there, but off by default and labelled as risky.
 	internal class NonHostChaos : Module, IUpdatableFeature
 	{
 		public NonHostChaos() : base("NonHostChaos") { }
 
 		public float Interval { get; set; } = 8f;
-		public bool ScatterPlayers { get; set; } = true;
-		public bool RandomSabotages { get; set; } = true;
+		public bool TeleportSelf { get; set; } = true;
+		public bool RandomizeSelf { get; set; } = true;
+		public bool RandomSabotages { get; set; } = false;
 
 		private readonly System.Random random = new System.Random();
 		private float nextBurst;
@@ -47,19 +48,22 @@ namespace HydraMenu.modules.troll
 		{
 			try
 			{
-				if(ShipStatus.Instance == null)
+				if(ShipStatus.Instance == null || PlayerControl.LocalPlayer == null)
 				{
 					if(!quiet) Hydra.notifications.Send("Non-Host Chaos", "The game must have started for this to work.");
 
 					return;
 				}
 
-				int moved = ScatterPlayers ? ScatterIntoVents() : 0;
+				bool hopped = TeleportSelf && HopIntoVent();
+
+				if(RandomizeSelf) Utilities.RandomizeCosmeticsOnly(false);
+
 				bool sabotaged = RandomSabotages && RandomSabotage();
 
 				if(!quiet)
 				{
-					Hydra.notifications.Send("Non-Host Chaos", $"{moved} player(s) shoved into vents{(sabotaged ? ", sabotage fired" : "")}.", 5);
+					Hydra.notifications.Send("Non-Host Chaos", $"{(hopped ? "Vent hop, " : "")}new look{(sabotaged ? ", sabotage fired" : "")}.", 5);
 				}
 			}
 			catch(Exception exception)
@@ -68,42 +72,27 @@ namespace HydraMenu.modules.troll
 			}
 		}
 
-		// Every player is booted into a different vent. The vent ids follow the map vent list, so
-		// the same ids the Players tab shows are used here.
-		private int ScatterIntoVents()
+		// Only our own player: vent entry for yourself is normal gameplay traffic, so nothing
+		// flags it.
+		private bool HopIntoVent()
 		{
 			int ventCount = VentCount();
 
-			if(ventCount <= 0) return 0;
+			if(ventCount <= 0) return false;
 
-			List<int> ventIds = new List<int>(ventCount);
-
-			for(int i = 0; i < ventCount; i++) ventIds.Add(i);
-
-			Shuffle(ventIds);
-
-			int moved = 0;
-			int index = 0;
-
-			foreach(PlayerControl player in PlayerControl.AllPlayerControls)
+			try
 			{
-				if(player == null || player.Data == null || player.Data.Disconnected) continue;
+				int ventId = random.Next(ventCount);
+				Teleporter.TeleportToVent(PlayerControl.LocalPlayer, ventId);
 
-				int ventId = ventIds[index % ventIds.Count];
-				index++;
-
-				try
-				{
-					Teleporter.TeleportToVent(player, ventId);
-					moved++;
-				}
-				catch(Exception exception)
-				{
-					Hydra.Log?.LogWarning($"[Chaos] vent teleport for {player.Data.PlayerName} failed: {exception.Message}");
-				}
+				return true;
 			}
+			catch(Exception exception)
+			{
+				Hydra.Log?.LogWarning($"[Chaos] own vent hop failed: {exception.Message}");
 
-			return moved;
+				return false;
+			}
 		}
 
 		private int VentCount()
@@ -114,14 +103,7 @@ namespace HydraMenu.modules.troll
 			}
 			catch { }
 
-			try
-			{
-				return MapAssets.GetVents().Count;
-			}
-			catch
-			{
-				return 0;
-			}
+			return 0;
 		}
 
 		private bool RandomSabotage()
@@ -142,17 +124,6 @@ namespace HydraMenu.modules.troll
 			catch
 			{
 				return false;
-			}
-		}
-
-		private void Shuffle(List<int> list)
-		{
-			for(int i = list.Count - 1; i > 0; i--)
-			{
-				int j = random.Next(i + 1);
-				int value = list[i];
-				list[i] = list[j];
-				list[j] = value;
 			}
 		}
 	}
