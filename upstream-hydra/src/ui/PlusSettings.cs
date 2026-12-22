@@ -10,7 +10,8 @@ namespace HydraMenu.ui
 		// English string, and each table maps it to the target language.
 		public enum Language
 		{
-			English, Turkish, German, Spanish, French, Italian, Portuguese, Russian, Polish, Japanese
+			English, Turkish, German, Spanish, French, Italian, Portuguese, Russian, Polish, Japanese,
+			Arabic, Chinese, Korean, Dutch, Hindi, Ukrainian, Czech, Romanian, Greek, Swedish
 		}
 
 		public enum EspColor { Cyan, White, Yellow, Green, Magenta }
@@ -18,7 +19,9 @@ namespace HydraMenu.ui
 		public static readonly Language[] Languages =
 		{
 			Language.English, Language.Turkish, Language.German, Language.Spanish, Language.French,
-			Language.Italian, Language.Portuguese, Language.Russian, Language.Polish, Language.Japanese
+			Language.Italian, Language.Portuguese, Language.Russian, Language.Polish, Language.Japanese,
+			Language.Arabic, Language.Chinese, Language.Korean, Language.Dutch, Language.Hindi,
+			Language.Ukrainian, Language.Czech, Language.Romanian, Language.Greek, Language.Swedish
 		};
 
 		public static Language CurrentLanguage = Language.English;
@@ -166,7 +169,6 @@ namespace HydraMenu.ui
 					"Roles", "役職", "Players", "プレイヤー", "Movement", "移動", "Visual", "表示",
 					"Music", "音楽", 
 					"Cosmetics", "コスメ", 
-
 					"Protections", "保護", "Anticheat", "アンチチート", "Spoofer", "なりすまし", "ESP", "ESP",
 					"Chat", "チャット", "Logging", "ログ", "Anti-Bot", "アンチボット", "Menu", "メニュー", "Sussy", "Sussy",
 					"Language", "言語", "Disable Notifications", "通知を無効化",
@@ -175,6 +177,125 @@ namespace HydraMenu.ui
 					"Open Config Folder", "設定フォルダを開く", "Primary Color", "メインカラー",
 					"Menu Opacity", "メニュー透明度", "UI Scale", "UIスケール")
 			}
+			{
+				Language.Arabic, L(
+					"General", "عام", "Self", "نفسي", "Troll", "ترول", "Sabotage", "تخريب",
+					"Host", "المضيف", "Roles", "الأدوار", "Players", "اللاعبون", "Movement", "الحركة",
+					"Visual", "المرئيات", "Music", "الموسيقى", "Cosmetics", "المظهر", "Protections", "الحماية",
+					"Anticheat", "مكافحة الغش", "Spoofer", "المنتحل", "ESP", "ESP", "Chat", "الدردشة",
+					"Logging", "السجلات", "Anti-Bot", "مكافحة البوتات", "Menu", "القائمة", "Sussy", "مشبوه",
+					"Language", "اللغة", "Disable Notifications", "تعطيل الإشعارات", "Apply Changes", "تطبيق التغييرات", "Eject", "إخراج",
+					"Save", "حفظ", "Load", "تحميل", "New Config", "إعداد جديد", "Open Config Folder", "فتح مجلد الإعدادات",
+					"Primary Color", "اللون الأساسي", "Menu Opacity", "شفافية القائمة", "UI Scale", "مقياس الواجهة")
+			},
+
+			{
+				Language.Chinese, L(
+					"General", "通用", "Self", "自身", "Troll", "恶作剧", "Sabotage", "破坏",
+					"Host", "房主", "Roles", "角色", "Players", "玩家", "Movement", "移动",
+					"Visual", "视觉", "Music", "音乐", "Cosmetics", "装扮", "Protections", "保护",
+					"Anticheat", "反作弊", "Spoofer", "伪装", "ESP", "ESP", "Chat", "聊天",
+					"Logging", "日志", "Anti-Bot", "防机器人", "Menu", "菜单", "Sussy", "可疑",
+					"Language", "语言", "Disable Notifications", "关闭通知", "Apply Changes", "应用更改", "Eject", "卸载",
+					"Save", "保存", "Load", "载入", "New Config", "新配置", "Open Config Folder", "打开配置文件夹",
+					"Primary Color", "主色", "Menu Opacity", "菜单透明度", "UI Scale", "界面缩放")
+			},
+
+			{
+				Language.Korean, L(
+					"General", "일반", "Self", "자신", "Troll", "트롤", "Sabotage", "사보타주",
+					"Host", "호스트", "Roles", "역할", "Players", "플레이어", "Movement", "이동",
+					"Visual", "시각", "Music", "음악", "Cosmetics", "꾸미기", "Protections", "보호",
+					"Anticheat", "안티치트", "Spoofer", "스푸퍼", "ESP", "ESP", "Chat", "채팅",
+					"Logging", "로그", "Anti-Bot", "안티봇", "Menu", "메뉴", "Sussy", "수상함",
+					"Language", "언어", "Disable Notifications", "알림 끄기", "Apply Changes", "변경 적용", "Eject", "제거",
+					"Save", "저장", "Load", "불러오기", "New Config", "새 설정", "Open Config Folder", "설정 폴더 열기",
+					"Primary Color", "기본 색", "Menu Opacity", "메뉴 투명도", "UI Scale", "UI 크기")
+			},
+
+			{
+				Language.Dutch, L(
+					"General", "Algemeen", "Self", "Zelf", "Troll", "Troll", "Sabotage", "Sabotage",
+					"Host", "Host", "Roles", "Rollen", "Players", "Spelers", "Movement", "Beweging",
+					"Visual", "Visueel", "Music", "Muziek", "Cosmetics", "Uiterlijk", "Protections", "Bescherming",
+					"Anticheat", "Anticheat", "Spoofer", "Spoofer", "ESP", "ESP", "Chat", "Chat",
+					"Logging", "Logs", "Anti-Bot", "Anti-Bot", "Menu", "Menu", "Sussy", "Verdacht",
+					"Language", "Taal", "Disable Notifications", "Meldingen uitschakelen", "Apply Changes", "Wijzigingen toepassen", "Eject", "Verwijderen",
+					"Save", "Opslaan", "Load", "Laden", "New Config", "Nieuwe configuratie", "Open Config Folder", "Configuratiemap openen",
+					"Primary Color", "Hoofdkleur", "Menu Opacity", "Menu-doorzichtigheid", "UI Scale", "UI-schaal")
+			},
+
+			{
+				Language.Hindi, L(
+					"General", "सामान्य", "Self", "स्वयं", "Troll", "ट्रोल", "Sabotage", "तोड़फोड़",
+					"Host", "होस्ट", "Roles", "भूमिकाएँ", "Players", "खिलाड़ी", "Movement", "गति",
+					"Visual", "दृश्य", "Music", "संगीत", "Cosmetics", "रूप-रंग", "Protections", "सुरक्षा",
+					"Anticheat", "एंटीचीट", "Spoofer", "स्पूफ़र", "ESP", "ESP", "Chat", "चैट",
+					"Logging", "लॉग", "Anti-Bot", "एंटी-बॉट", "Menu", "मेन्यू", "Sussy", "संदिग्ध",
+					"Language", "भाषा", "Disable Notifications", "सूचनाएँ बंद करें", "Apply Changes", "बदलाव लागू करें", "Eject", "निकालें",
+					"Save", "सहेजें", "Load", "लोड करें", "New Config", "नया कॉन्फ़िग", "Open Config Folder", "कॉन्फ़िग फ़ोल्डर खोलें",
+					"Primary Color", "मुख्य रंग", "Menu Opacity", "मेन्यू पारदर्शिता", "UI Scale", "UI स्केल")
+			},
+
+			{
+				Language.Ukrainian, L(
+					"General", "Загальне", "Self", "Себе", "Troll", "Троль", "Sabotage", "Саботаж",
+					"Host", "Хост", "Roles", "Ролі", "Players", "Гравці", "Movement", "Рух",
+					"Visual", "Візуал", "Music", "Музика", "Cosmetics", "Косметика", "Protections", "Захист",
+					"Anticheat", "Античіт", "Spoofer", "Спуфер", "ESP", "ESP", "Chat", "Чат",
+					"Logging", "Логи", "Anti-Bot", "Анти-Бот", "Menu", "Меню", "Sussy", "Підозріле",
+					"Language", "Мова", "Disable Notifications", "Вимкнути сповіщення", "Apply Changes", "Застосувати зміни", "Eject", "Вийняти",
+					"Save", "Зберегти", "Load", "Завантажити", "New Config", "Нова конфігурація", "Open Config Folder", "Відкрити теку конфігурацій",
+					"Primary Color", "Основний колір", "Menu Opacity", "Прозорість меню", "UI Scale", "Масштаб інтерфейсу")
+			},
+
+			{
+				Language.Czech, L(
+					"General", "Obecné", "Self", "Sebe", "Troll", "Troll", "Sabotage", "Sabotáž",
+					"Host", "Hostitel", "Roles", "Role", "Players", "Hráči", "Movement", "Pohyb",
+					"Visual", "Vizuál", "Music", "Hudba", "Cosmetics", "Vzhled", "Protections", "Ochrana",
+					"Anticheat", "Anticheat", "Spoofer", "Spoofer", "ESP", "ESP", "Chat", "Chat",
+					"Logging", "Logy", "Anti-Bot", "Anti-Bot", "Menu", "Menu", "Sussy", "Podezřelé",
+					"Language", "Jazyk", "Disable Notifications", "Vypnout oznámení", "Apply Changes", "Použít změny", "Eject", "Vysunout",
+					"Save", "Uložit", "Load", "Načíst", "New Config", "Nová konfigurace", "Open Config Folder", "Otevřít složku konfigurace",
+					"Primary Color", "Hlavní barva", "Menu Opacity", "Průhlednost menu", "UI Scale", "Měřítko UI")
+			},
+
+			{
+				Language.Romanian, L(
+					"General", "General", "Self", "Eu", "Troll", "Troll", "Sabotage", "Sabotaj",
+					"Host", "Gazdă", "Roles", "Roluri", "Players", "Jucători", "Movement", "Mișcare",
+					"Visual", "Vizual", "Music", "Muzică", "Cosmetics", "Aspect", "Protections", "Protecții",
+					"Anticheat", "Anticheat", "Spoofer", "Spoofer", "ESP", "ESP", "Chat", "Chat",
+					"Logging", "Jurnale", "Anti-Bot", "Anti-Bot", "Menu", "Meniu", "Sussy", "Suspect",
+					"Language", "Limbă", "Disable Notifications", "Dezactivare notificări", "Apply Changes", "Aplică modificările", "Eject", "Scoate",
+					"Save", "Salvează", "Load", "Încarcă", "New Config", "Configurație nouă", "Open Config Folder", "Deschide folderul de configurare",
+					"Primary Color", "Culoare principală", "Menu Opacity", "Opacitatea meniului", "UI Scale", "Scara interfeței")
+			},
+
+			{
+				Language.Greek, L(
+					"General", "Γενικά", "Self", "Εαυτός", "Troll", "Troll", "Sabotage", "Σαμποτάζ",
+					"Host", "Διακομιστής", "Roles", "Ρόλοι", "Players", "Παίκτες", "Movement", "Κίνηση",
+					"Visual", "Οπτικά", "Music", "Μουσική", "Cosmetics", "Εμφάνιση", "Protections", "Προστασία",
+					"Anticheat", "Anticheat", "Spoofer", "Spoofer", "ESP", "ESP", "Chat", "Συνομιλία",
+					"Logging", "Αρχεία", "Anti-Bot", "Anti-Bot", "Menu", "Μενού", "Sussy", "Ύποπτο",
+					"Language", "Γλώσσα", "Disable Notifications", "Απενεργοποίηση ειδοποιήσεων", "Apply Changes", "Εφαρμογή αλλαγών", "Eject", "Εξαγωγή",
+					"Save", "Αποθήκευση", "Load", "Φόρτωση", "New Config", "Νέα διαμόρφωση", "Open Config Folder", "Άνοιγμα φακέλου διαμόρφωσης",
+					"Primary Color", "Κύριο χρώμα", "Menu Opacity", "Διαφάνεια μενού", "UI Scale", "Κλίμακα UI")
+			},
+
+			{
+				Language.Swedish, L(
+					"General", "Allmänt", "Self", "Själv", "Troll", "Troll", "Sabotage", "Sabotage",
+					"Host", "Värd", "Roles", "Roller", "Players", "Spelare", "Movement", "Rörelse",
+					"Visual", "Visuellt", "Music", "Musik", "Cosmetics", "Utseende", "Protections", "Skydd",
+					"Anticheat", "Anticheat", "Spoofer", "Spoofer", "ESP", "ESP", "Chat", "Chatt",
+					"Logging", "Loggar", "Anti-Bot", "Anti-Bot", "Menu", "Meny", "Sussy", "Misstänkt",
+					"Language", "Språk", "Disable Notifications", "Stäng av aviseringar", "Apply Changes", "Tillämpa ändringar", "Eject", "Mata ut",
+					"Save", "Spara", "Load", "Läs in", "New Config", "Ny konfiguration", "Open Config Folder", "Öppna konfigurationsmappen",
+					"Primary Color", "Huvudfärg", "Menu Opacity", "Menyns opacitet", "UI Scale", "UI-skala")
+			},
 		};
 
 		// Human readable name of the language as shown on its own selector button
@@ -191,6 +312,16 @@ namespace HydraMenu.ui
 				case Language.Russian: return "Русский";
 				case Language.Polish: return "Polski";
 				case Language.Japanese: return "日本語";
+				case Language.Arabic: return "العربية";
+				case Language.Chinese: return "中文";
+				case Language.Korean: return "한국어";
+				case Language.Dutch: return "Nederlands";
+				case Language.Hindi: return "हिन्दी";
+				case Language.Ukrainian: return "Українська";
+				case Language.Czech: return "Čeština";
+				case Language.Romanian: return "Română";
+				case Language.Greek: return "Ελληνικά";
+				case Language.Swedish: return "Svenska";
 				default: return "English";
 			}
 		}

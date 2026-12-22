@@ -14,9 +14,10 @@ namespace HydraMenu.ui.sections
 		{
 			GUILayout.Label($"{PlusSettings.T("Language")}: {PlusSettings.LanguageName(PlusSettings.CurrentLanguage)}");
 
-			// Ten languages, five per row
+			// Five languages per row, as many rows as needed
 			PlusSettings.Language[] languages = PlusSettings.Languages;
-			for(int row = 0; row < 2; row++)
+			int languageRows = Mathf.CeilToInt(languages.Length / 5f);
+			for(int row = 0; row < languageRows; row++)
 			{
 				GUILayout.BeginHorizontal();
 				for(int column = 0; column < 5 && row * 5 + column < languages.Length; column++)
@@ -90,6 +91,11 @@ namespace HydraMenu.ui.sections
 				Process.Start("explorer.exe", Hydra.config.CONFIG_PATH);
 			}
 			GUILayout.EndHorizontal();
+
+			// Cosmetics live here now instead of in a tab of their own
+			GUILayout.Space(10);
+			GUILayout.Label("<b>─── Cosmetics ───</b>");
+			CosmeticsSection.RenderBody();
 		}
 	}
 }

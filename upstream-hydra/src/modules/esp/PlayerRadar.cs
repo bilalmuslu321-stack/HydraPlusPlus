@@ -36,7 +36,8 @@ namespace HydraMenu.modules.esp
 
 				int size = Mathf.Clamp(Size, 60, 400);
 				float range = Mathf.Max(5f, Range);
-				float x = Screen.width - size - 12f;
+				// Bottom-left corner, like a real HUD radar
+				float x = 12f;
 				float y = Screen.height - size - 12f;
 
 				if(dotStyle == null)
