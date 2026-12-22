@@ -18,6 +18,7 @@ namespace HydraMenu.ui.sections
 		public CosmeticsSection() : base("Cosmetics") { }
 
 		private static string presetName = "my outfit";
+		private static string search = "";
 		private static readonly List<string> framePresets = new List<string>();
 		private static bool loadedOnce;
 
@@ -35,6 +36,15 @@ namespace HydraMenu.ui.sections
 			GUILayout.Label("Only changes how players look - no gameplay effect.");
 			GUILayout.Label("Presets are plain text files, so you can edit them by hand or share them.");
 			GUILayout.Label("Free Cosmetics (own every item) is in the General tab.");
+
+			GUILayout.Space(6);
+			GUILayout.Label("Search cosmetics (hat / visor / skin / pet / nameplate):");
+			search = TextInput.Draw("cosmetics_search", search, 240f);
+
+			if(!string.IsNullOrEmpty(search))
+			{
+				GUILayout.Label($"Filter: \"{search}\" - {CosmeticCatalog.Filter(CosmeticCatalog.Hats, search).Count} hat(s), {CosmeticCatalog.Filter(CosmeticCatalog.Nameplates, search).Count} nameplate(s)");
+			}
 
 			GUILayout.Space(6);
 			RenderAvatar();
@@ -95,15 +105,18 @@ namespace HydraMenu.ui.sections
 		{
 			GUILayout.Label("Wardrobe (applies to you):");
 
-			List<string> hats = CosmeticCatalog.Hats;
-			List<string> visors = CosmeticCatalog.Visors;
-			List<string> skins = CosmeticCatalog.Skins;
-			List<string> pets = CosmeticCatalog.Pets;
-			List<string> nameplates = CosmeticCatalog.Nameplates;
+			// The search box at the top filters every list
+			List<string> hats = CosmeticCatalog.Filter(CosmeticCatalog.Hats, search);
+			List<string> visors = CosmeticCatalog.Filter(CosmeticCatalog.Visors, search);
+			List<string> skins = CosmeticCatalog.Filter(CosmeticCatalog.Skins, search);
+			List<string> pets = CosmeticCatalog.Filter(CosmeticCatalog.Pets, search);
+			List<string> nameplates = CosmeticCatalog.Filter(CosmeticCatalog.Nameplates, search);
 
 			if(hats.Count == 0 && visors.Count == 0 && skins.Count == 0 && pets.Count == 0)
 			{
-				GUILayout.Label("Item list is not loaded yet - join a lobby once, or press Refresh.");
+				GUILayout.Label(string.IsNullOrEmpty(search)
+					? "Item list is not loaded yet - join a lobby once, or press Refresh."
+					: "Nothing matches that search.");
 
 				if(GUILayout.Button("Refresh item list")) CosmeticCatalog.Invalidate();
 

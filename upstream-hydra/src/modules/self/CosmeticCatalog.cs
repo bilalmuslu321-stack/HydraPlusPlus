@@ -42,6 +42,30 @@ namespace HydraMenu.modules.self
 		public static string NoPet { get { return FindLike(Pets, "EmptyPet"); } }
 		public static string NoNameplate { get { return FindLike(Nameplates, "NoPlate"); } }
 
+		// Search: product ids contain the cosmetic name (hat_partyHat, pet_Bedcrab, ...), so a
+		// plain case-insensitive substring match is enough.
+		public static List<string> Filter(List<string> ids, string query)
+		{
+			if(ids == null || ids.Count == 0) return ids;
+			if(string.IsNullOrEmpty(query) || query.Trim().Length == 0) return ids;
+
+			string needle = query.Trim();
+			List<string> matches = new List<string>();
+
+			foreach(string id in ids)
+			{
+				if(string.IsNullOrEmpty(id)) continue;
+
+				// "party hat", "partyHat" and "party_hat" all find hat_partyHat
+				string readable = id.Replace('_', ' ');
+
+				if(id.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0
+					|| readable.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0) matches.Add(id);
+			}
+
+			return matches;
+		}
+
 		public static string FindLike(List<string> ids, string marker)
 		{
 			if(ids == null) return "";
