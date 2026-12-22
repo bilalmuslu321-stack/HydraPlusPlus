@@ -218,10 +218,19 @@ namespace HydraMenu.ui.sections
 
 			GUILayout.Label($"Teleport player to vent: {vents.GetValueOrDefault(selectedVent, "N/A")}");
 			selectedVent = Controls.HorizontalVentSlider(vents, selectedVent);
+			GUILayout.BeginHorizontal();
 			if(GUILayout.Button("Teleport"))
 			{
 				Teleporter.TeleportToVent(target, selectedVent);
 			}
+
+			// Kidnap: the chosen vent is the meeting point - the player AND you end up there
+			if(GUILayout.Button("Kidnap (me + player)"))
+			{
+				Utilities.Kidnap(target, selectedVent);
+			}
+			GUILayout.EndHorizontal();
+			GUILayout.Label("Kidnap sends both of you to the vent selected above.");
 
 			GUILayout.Space(5);
 			GUILayout.Label("Host Only Features:" + (AmongUsClient.Instance.AmHost ? "" : "\n(Using these will get you kicked!)"));

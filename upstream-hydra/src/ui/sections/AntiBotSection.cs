@@ -13,8 +13,8 @@ namespace HydraMenu.ui.sections
 		private static System.IntPtr noteSkin;
 		public AntiBotSection() : base("Anti-Bot") { }
 
-		private Vector2 _recordedScroll;
-		private Vector2 _customScroll;
+		private static Vector2 _recordedScroll;
+		private static Vector2 _customScroll;
 
 		// IMGUI runs one Layout pass then reuses it for the input + Repaint passes of a frame. If the number of
 		// controls changed between those passes - e.g. marking the first custom bot makes the "Clear Custom Bots"
@@ -23,8 +23,8 @@ namespace HydraMenu.ui.sections
 		// control STRUCTURE only from that snapshot. Button clicks still mutate the real lists immediately (so no
 		// action is ever lost), but those changes only show up in the next frame's snapshot - keeping the control
 		// set identical across the Layout and Repaint passes of any single frame.
-		private List<RecordedPlayer> _frameRecorded = new List<RecordedPlayer>();
-		private List<RecordedPlayer> _frameCustom = new List<RecordedPlayer>();
+		private static List<RecordedPlayer> _frameRecorded = new List<RecordedPlayer>();
+		private static List<RecordedPlayer> _frameCustom = new List<RecordedPlayer>();
 
 		private static string StripTags(string s)
 			=> string.IsNullOrEmpty(s) ? "" : System.Text.RegularExpressions.Regex.Replace(s, "<.*?>", string.Empty);
@@ -54,7 +54,14 @@ namespace HydraMenu.ui.sections
 			catch { return "?"; }
 		}
 
+		// The Anti-Bot tab was merged into General: the controls are drawn from there through
+		// RenderBody(), and the tab itself is no longer registered in MainUI.
 		public override void Render()
+		{
+			RenderBody();
+		}
+
+		internal static void RenderBody()
 		{
 			var antiBot = ModuleManager.antiBot;
 

@@ -141,6 +141,7 @@ namespace HydraMenu.modules
 		public static AutoCompleteTasks autoCompleteTasks = new AutoCompleteTasks();
 		public static AutoEvadeTeleport autoEvadeTeleport = new AutoEvadeTeleport();
 		public static CameraZoomOut cameraZoomOut = new CameraZoomOut();
+		public static RandomizeOnStart randomizeCosmeticsOnStart = new RandomizeOnStart();
 		public static ColorSniper colorSniper = new ColorSniper();
 		public static FpsUnlocker fpsUnlocker = new FpsUnlocker();
 		public static FreeCam freeCam = new FreeCam();
@@ -337,6 +338,7 @@ namespace HydraMenu.modules
 
 				// Self (new)
 				autoCompleteTasks,
+				randomizeCosmeticsOnStart,
 				autoEvadeTeleport,
 				cameraZoomOut,
 				colorSniper,
