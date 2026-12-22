@@ -15,11 +15,11 @@ namespace HydraMenu.ui
 
 			GUILayout.Space(8);
 			GUILayout.Label("<b>Non-Host Chaos</b> (works without being host)");
-			GUILayout.Label("Every burst scatters every player somewhere else and fires a random sabotage.");
+			GUILayout.Label("Every burst boots every player into a random vent (a vent RPC is accepted from any client, unlike a raw position snap) and fires a random sabotage.");
 
 			Controls.FeatureToggle(chaos, "Enable Non-Host Chaos");
 
-			chaos.ScatterPlayers = GUILayout.Toggle(chaos.ScatterPlayers, "  Scatter players");
+			chaos.ScatterPlayers = GUILayout.Toggle(chaos.ScatterPlayers, "  Random vent teleports");
 			chaos.RandomSabotages = GUILayout.Toggle(chaos.RandomSabotages, "  Random sabotages");
 
 			GUILayout.Label($"Interval: {chaos.Interval:F1}s");

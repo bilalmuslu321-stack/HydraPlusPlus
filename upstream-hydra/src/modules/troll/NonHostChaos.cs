@@ -1,3 +1,4 @@
+﻿using HydraMenu.assets;
 using HydraMenu.features;
 using System;
 using System.Collections.Generic;
@@ -7,10 +8,11 @@ namespace HydraMenu.modules.troll
 {
 	// Non-Host Chaos: the chaos that works without being host.
 	//
-	// Every burst scatters every player to a different spot on the map and fires a random
-	// sabotage. Both are client-authored RPCs, so they work in normal lobbies; server-authoritative
-	// anticheat lobbies may ignore the sabotage part (the scatter still shows for everyone who
-	// accepts the SnapTo RPC).
+	// Every burst boots every player into a random vent and fires a random sabotage. The teleport
+	// goes through the ventilation system (RpcBootFromVent / the Ventilation system update), not a
+	// raw SnapTo to an arbitrary coordinate: the game (and therefore the host) accepts vent
+	// movement from any client, while a client-authoritative snap to a random world position is
+	// what the position check kicks for. That is why the scatter uses vents.
 	internal class NonHostChaos : Module, IUpdatableFeature
 	{
 		public NonHostChaos() : base("NonHostChaos") { }
@@ -52,12 +54,12 @@ namespace HydraMenu.modules.troll
 					return;
 				}
 
-				int moved = ScatterPlayers ? Scatter() : 0;
+				int moved = ScatterPlayers ? ScatterIntoVents() : 0;
 				bool sabotaged = RandomSabotages && RandomSabotage();
 
 				if(!quiet)
 				{
-					Hydra.notifications.Send("Non-Host Chaos", $"{moved} player(s) scattered{(sabotaged ? ", sabotage fired" : "")}.", 5);
+					Hydra.notifications.Send("Non-Host Chaos", $"{moved} player(s) shoved into vents{(sabotaged ? ", sabotage fired" : "")}.", 5);
 				}
 			}
 			catch(Exception exception)
@@ -66,15 +68,19 @@ namespace HydraMenu.modules.troll
 			}
 		}
 
-		// Every player goes somewhere else: distinct map locations plus a little jitter so nobody
-		// lands exactly on top of somebody else.
-		private int Scatter()
+		// Every player is booted into a different vent. The vent ids follow the map vent list, so
+		// the same ids the Players tab shows are used here.
+		private int ScatterIntoVents()
 		{
-			List<Vector2> spots = new List<Vector2>(Teleporter.GetTeleportLocations().Values);
+			int ventCount = VentCount();
 
-			if(spots.Count == 0) return 0;
+			if(ventCount <= 0) return 0;
 
-			Shuffle(spots);
+			List<int> ventIds = new List<int>(ventCount);
+
+			for(int i = 0; i < ventCount; i++) ventIds.Add(i);
+
+			Shuffle(ventIds);
 
 			int moved = 0;
 			int index = 0;
@@ -83,16 +89,39 @@ namespace HydraMenu.modules.troll
 			{
 				if(player == null || player.Data == null || player.Data.Disconnected) continue;
 
-				Vector2 spot = spots[index % spots.Count];
+				int ventId = ventIds[index % ventIds.Count];
 				index++;
 
-				Vector2 jitter = new Vector2(NextFloat() * 1.6f, NextFloat() * 1.6f);
-
-				Teleporter.TeleportPlayerTo(player, spot + jitter);
-				moved++;
+				try
+				{
+					Teleporter.TeleportToVent(player, ventId);
+					moved++;
+				}
+				catch(Exception exception)
+				{
+					Hydra.Log?.LogWarning($"[Chaos] vent teleport for {player.Data.PlayerName} failed: {exception.Message}");
+				}
 			}
 
 			return moved;
+		}
+
+		private int VentCount()
+		{
+			try
+			{
+				if(ShipStatus.Instance.AllVents != null && ShipStatus.Instance.AllVents.Length > 0) return ShipStatus.Instance.AllVents.Length;
+			}
+			catch { }
+
+			try
+			{
+				return MapAssets.GetVents().Count;
+			}
+			catch
+			{
+				return 0;
+			}
 		}
 
 		private bool RandomSabotage()
@@ -116,17 +145,12 @@ namespace HydraMenu.modules.troll
 			}
 		}
 
-		private float NextFloat()
-		{
-			return (float)(random.NextDouble() * 2.0 - 1.0);
-		}
-
-		private void Shuffle(List<Vector2> list)
+		private void Shuffle(List<int> list)
 		{
 			for(int i = list.Count - 1; i > 0; i--)
 			{
 				int j = random.Next(i + 1);
-				Vector2 value = list[i];
+				int value = list[i];
 				list[i] = list[j];
 				list[j] = value;
 			}
