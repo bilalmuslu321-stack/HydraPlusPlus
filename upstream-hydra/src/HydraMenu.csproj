@@ -32,15 +32,25 @@
   </ItemGroup>
 
   <!-- Embed the NAudio assemblies into HydraMenu.dll itself, so the music player needs no
-       extra files next to the DLL. Hydra.ResolvePluginAssembly loads them from these
-       resources; if the embedding did not happen it falls back to searching BepInEx. -->
-  <Target Name="EmbedNAudioAssemblies" BeforeTargets="PrepareResources" DependsOnTargets="ResolveReferences">
-    <ItemGroup>
-      <_NaudioAssembly Include="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)' == 'NAudio.Core' Or '%(Filename)' == 'NAudio.Wasapi' Or '%(Filename)' == 'NAudio.WinMM'" />
-      <EmbeddedResource Include="@(_NaudioAssembly)">
-        <LogicalName>%(Filename)%(Extension)</LogicalName>
-      </EmbeddedResource>
-    </ItemGroup>
-    <Message Importance="high" Text="HydraMenu: embedding @(_NaudioAssembly->Count()) NAudio assembly(ies)" />
+       extra files next to the DLL. They are collected at evaluation time straight from the
+       NuGet cache: the previous version of this used a target hooked BeforeTargets=
+       "PrepareResources" that read @(ReferenceCopyLocalPaths), and that ended up embedding
+       nothing on some machines (HydraMenu.dll then had no NAudio inside and the player failed
+       with "Could not load file or assembly 'NAudio.Core'"). -->
+  <ItemGroup>
+    <_NaudioAssembly Include="$(NuGetPackageRoot)naudio.core\2.2.1\lib\netstandard2.0\NAudio.Core.dll" />
+    <_NaudioAssembly Include="$(NuGetPackageRoot)naudio.wasapi\2.2.1\lib\netstandard2.0\NAudio.Wasapi.dll" />
+    <_NaudioAssembly Include="$(NuGetPackageRoot)naudio.winmm\2.2.1\lib\netstandard2.0\NAudio.WinMM.dll" />
+    <EmbeddedResource Include="@(_NaudioAssembly)" Condition="Exists('%(Identity)')">
+      <LogicalName>%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <!-- Fail loudly instead of silently building a DLL without NAudio inside -->
+  <Target Name="VerifyNaudioEmbedded" BeforeTargets="CoreCompile">
+    <Error Condition="!Exists('$(NuGetPackageRoot)naudio.core\2.2.1\lib\netstandard2.0\NAudio.Core.dll')"
+           Text="HydraMenu: NAudio.Core.dll was not found under $(NuGetPackageRoot). Run 'dotnet restore' first, or check the NAudio PackageReference version." />
+    <Message Importance="high" Text="HydraMenu: embedding NAudio -> @(_NaudioAssembly)" />
   </Target>
+
 </Project>
