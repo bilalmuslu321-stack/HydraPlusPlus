@@ -12,8 +12,8 @@ namespace HydraMenu.music
 	//   - Unity cannot load files at runtime (DownloadHandlerAudioClip is missing from the
 	//     interop assemblies -> "Method not found").
 	//   - MCI/winmm cannot open m4a (no DirectShow AAC decoder on modern Windows).
-	// NAudio is pure managed here (Mp3FileReader / WaveFileReader) except for m4a/aac/wma,
-	// which go through Windows Media Foundation.
+	// wav uses WaveFileReader (pure managed, NAudio.Core) and everything else uses Windows
+	// Media Foundation (NAudio.Wasapi: mp3 + AAC decoders are part of Windows).
 	//
 	// Decoding is done on a worker thread by the caller (MusicPlayer), never in OnGUI.
 	internal static class AudioDecoder
@@ -95,11 +95,13 @@ namespace HydraMenu.music
 
 			if(extension != null) extension = extension.ToLowerInvariant();
 
-			// mp3 and wav are pure managed decoders: no Media Foundation, no COM
-			if(extension == ".mp3") return new Mp3FileReader(path);
+			// wav is a plain RIFF container: WaveFileReader (NAudio.Core) needs nothing else.
+			// Everything else - mp3, m4a, mp4, aac, wma and extension-less files - goes through
+			// Windows Media Foundation (NAudio.Wasapi), which has mp3 and AAC decoders built in.
+			// Mp3FileReader is deliberately NOT used: it lives in the NAudio meta assembly,
+			// which is not referenced here.
 			if(extension == ".wav") return new WaveFileReader(path);
 
-			// m4a / mp4 / aac / wma (and anything sniffed as such): Windows Media Foundation
 			return new MediaFoundationReader(path);
 		}
 	}

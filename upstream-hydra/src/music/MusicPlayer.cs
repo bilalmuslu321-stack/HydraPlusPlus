@@ -355,7 +355,7 @@ namespace HydraMenu.music
 				try
 				{
 					// Touching the decoder types here proves whether the embedded NAudio copy loaded
-					Type probe = typeof(NAudio.Wave.Mp3FileReader);
+					Type probe = typeof(NAudio.Wave.MediaFoundationReader);
 					Hydra.Log?.LogInfo($"[Music] NAudio ready ({probe.Assembly.GetName().Name})");
 				}
 				catch(Exception exception)
