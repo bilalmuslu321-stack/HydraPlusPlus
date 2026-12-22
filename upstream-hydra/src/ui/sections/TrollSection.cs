@@ -21,6 +21,9 @@ namespace HydraMenu.ui.sections
 		{
 			bool hasAnticheat = Utilities.IsAnticheatPresent();
 
+			ChaosPanel.RenderNonHost();
+			ChaosPanel.RenderHost();
+
 			if(PlayerControl.LocalPlayer == null)
 			{
 				GUILayout.Label("You are not currently in a game, these options will not work.");

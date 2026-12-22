@@ -20,7 +20,7 @@ namespace HydraMenu.modules.self
 			"Spin",
 			"Orbit (wide)",
 			"Orbit (tight)",
-			"Back & forth",
+			"f*ck",
 			"Pendulum",
 			"Figure 8",
 			"Helix",
@@ -130,7 +130,7 @@ namespace HydraMenu.modules.self
 				case "Orbit (tight)":
 					return Circle(time * 3f) * tight;
 
-				case "Back & forth":
+				case "f*ck":
 					// 1 unit away, then push in and out along the anchor axis
 					return axis * (radius * 0.8f + radius * 0.6f * Mathf.Sin(time * 6f));
 

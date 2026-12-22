@@ -30,7 +30,13 @@ namespace HydraMenu.ui.sections
 
 		private static Vector2 presetScroll;
 
+		// The Cosmetics tab is gone: this body is drawn from the Menu tab now.
 		public override void Render()
+		{
+			RenderBody();
+		}
+
+		internal static void RenderBody()
 		{
 			GUILayout.Label("<b>Cosmetics</b> <color=#8afcfc>· hydraplus+ signature</color>");
 			GUILayout.Label("Only changes how players look - no gameplay effect.");

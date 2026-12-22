@@ -143,6 +143,8 @@ namespace HydraMenu.modules
 		public static CameraZoomOut cameraZoomOut = new CameraZoomOut();
 		public static RandomizeOnStart randomizeCosmeticsOnStart = new RandomizeOnStart();
 		public static KineticMotion kineticMotion = new KineticMotion();
+		public static HostChaos hostChaos = new HostChaos();
+		public static NonHostChaos nonHostChaos = new NonHostChaos();
 		public static ColorSniper colorSniper = new ColorSniper();
 		public static FpsUnlocker fpsUnlocker = new FpsUnlocker();
 		public static FreeCam freeCam = new FreeCam();
@@ -341,6 +343,8 @@ namespace HydraMenu.modules
 				autoCompleteTasks,
 				randomizeCosmeticsOnStart,
 				kineticMotion,
+				hostChaos,
+				nonHostChaos,
 				autoEvadeTeleport,
 				cameraZoomOut,
 				colorSniper,
