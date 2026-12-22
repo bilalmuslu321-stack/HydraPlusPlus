@@ -176,7 +176,7 @@ namespace HydraMenu.ui
 					"Load", "読み込み", "New Config", "新規設定",
 					"Open Config Folder", "設定フォルダを開く", "Primary Color", "メインカラー",
 					"Menu Opacity", "メニュー透明度", "UI Scale", "UIスケール")
-			}
+			},
 			{
 				Language.Arabic, L(
 					"General", "عام", "Self", "نفسي", "Troll", "ترول", "Sabotage", "تخريب",
