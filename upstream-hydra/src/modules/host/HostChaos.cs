@@ -22,6 +22,7 @@ namespace HydraMenu.modules.host
 		public bool ShapeshiftEveryone { get; set; } = true;
 		public bool ChaosCosmetics { get; set; } = true;
 		public bool InstantSabotages { get; set; } = true;
+		public bool ScatterPlayers { get; set; } = true;
 
 		private readonly System.Random random = new System.Random();
 		private float nextBurst;
@@ -63,12 +64,13 @@ namespace HydraMenu.modules.host
 			}
 
 			int shifted = ShapeshiftEveryone ? DoShapeshifts() : 0;
+			int scattered = ScatterPlayers ? ScatterIntoVents() : 0;
 			int dressed = ChaosCosmetics ? DoCosmetics() : 0;
 			bool sabotaged = InstantSabotages && DoSabotageFlicker();
 
 			if(!quiet)
 			{
-				Hydra.notifications.Send("Real Chaos", $"{shifted} shapeshift(s), {dressed} new look(s){(sabotaged ? ", sabotage flicker" : "")}.", 5);
+				Hydra.notifications.Send("Real Chaos", $"{scattered} player(s) into vents, {shifted} shapeshift(s), {dressed} new look(s){(sabotaged ? ", sabotage flicker" : "")}.", 5);
 			}
 		}
 
@@ -154,6 +156,51 @@ namespace HydraMenu.modules.host
 
 				return false;
 			}
+		}
+
+		// As host this is legal for every player, so Real Chaos gets the "everybody into a
+		// different vent" burst that a non-host cannot send without getting kicked.
+		private int ScatterIntoVents()
+		{
+			int ventCount = 0;
+
+			try
+			{
+				if(ShipStatus.Instance.AllVents != null) ventCount = ShipStatus.Instance.AllVents.Length;
+			}
+			catch { }
+
+			if(ventCount <= 0) return 0;
+
+			List<int> ventIds = new List<int>(ventCount);
+
+			for(int i = 0; i < ventCount; i++) ventIds.Add(i);
+
+			for(int i = ventIds.Count - 1; i > 0; i--)
+			{
+				int j = random.Next(i + 1);
+				int swap = ventIds[i];
+				ventIds[i] = ventIds[j];
+				ventIds[j] = swap;
+			}
+
+			int moved = 0;
+			int index = 0;
+
+			foreach(PlayerControl player in PlayerControl.AllPlayerControls)
+			{
+				if(player == null || player.Data == null || player.Data.Disconnected) continue;
+
+				try
+				{
+					Teleporter.TeleportToVent(player, ventIds[index % ventIds.Count]);
+					index++;
+					moved++;
+				}
+				catch { }
+			}
+
+			return moved;
 		}
 
 		private PlayerControl RandomOther(PlayerControl self)

@@ -1,23 +1,26 @@
-using HydraMenu.features;
+﻿using HydraMenu.features;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace HydraMenu.modules.troll
 {
-	// Non-Host Chaos: the chaos that works without being host.
+	// Non-Host Chaos: the chaos that is safe *without* host rights.
 	//
-	// Every burst scatters every player to a different spot on the map and fires a random
-	// sabotage. Both are client-authored RPCs, so they work in normal lobbies; server-authoritative
-	// anticheat lobbies may ignore the sabotage part (the scatter still shows for everyone who
-	// accepts the SnapTo RPC).
+	// A non-host can only author RPCs for its own player. Sending a vent boot or a SnapTo for
+	// somebody else (and firing sabotages) is exactly what gets the sender kicked, so this version
+	// only moves and reshuffles the local player: vent hops + random cosmetics. The "everybody
+	// into a vent" version lives in Real Chaos, where the host is allowed to do it.
+	//
+	// The sabotage switch is still there, but off by default and labelled as risky.
 	internal class NonHostChaos : Module, IUpdatableFeature
 	{
 		public NonHostChaos() : base("NonHostChaos") { }
 
 		public float Interval { get; set; } = 8f;
-		public bool ScatterPlayers { get; set; } = true;
-		public bool RandomSabotages { get; set; } = true;
+		public bool TeleportSelf { get; set; } = true;
+		public bool RandomizeSelf { get; set; } = true;
+		public bool RandomSabotages { get; set; } = false;
 
 		private readonly System.Random random = new System.Random();
 		private float nextBurst;
@@ -45,19 +48,22 @@ namespace HydraMenu.modules.troll
 		{
 			try
 			{
-				if(ShipStatus.Instance == null)
+				if(ShipStatus.Instance == null || PlayerControl.LocalPlayer == null)
 				{
 					if(!quiet) Hydra.notifications.Send("Non-Host Chaos", "The game must have started for this to work.");
 
 					return;
 				}
 
-				int moved = ScatterPlayers ? Scatter() : 0;
+				bool hopped = TeleportSelf && HopIntoVent();
+
+				if(RandomizeSelf) Utilities.RandomizeCosmeticsOnly(false);
+
 				bool sabotaged = RandomSabotages && RandomSabotage();
 
 				if(!quiet)
 				{
-					Hydra.notifications.Send("Non-Host Chaos", $"{moved} player(s) scattered{(sabotaged ? ", sabotage fired" : "")}.", 5);
+					Hydra.notifications.Send("Non-Host Chaos", $"{(hopped ? "Vent hop, " : "")}new look{(sabotaged ? ", sabotage fired" : "")}.", 5);
 				}
 			}
 			catch(Exception exception)
@@ -66,33 +72,38 @@ namespace HydraMenu.modules.troll
 			}
 		}
 
-		// Every player goes somewhere else: distinct map locations plus a little jitter so nobody
-		// lands exactly on top of somebody else.
-		private int Scatter()
+		// Only our own player: vent entry for yourself is normal gameplay traffic, so nothing
+		// flags it.
+		private bool HopIntoVent()
 		{
-			List<Vector2> spots = new List<Vector2>(Teleporter.GetTeleportLocations().Values);
+			int ventCount = VentCount();
 
-			if(spots.Count == 0) return 0;
+			if(ventCount <= 0) return false;
 
-			Shuffle(spots);
-
-			int moved = 0;
-			int index = 0;
-
-			foreach(PlayerControl player in PlayerControl.AllPlayerControls)
+			try
 			{
-				if(player == null || player.Data == null || player.Data.Disconnected) continue;
+				int ventId = random.Next(ventCount);
+				Teleporter.TeleportToVent(PlayerControl.LocalPlayer, ventId);
 
-				Vector2 spot = spots[index % spots.Count];
-				index++;
-
-				Vector2 jitter = new Vector2(NextFloat() * 1.6f, NextFloat() * 1.6f);
-
-				Teleporter.TeleportPlayerTo(player, spot + jitter);
-				moved++;
+				return true;
 			}
+			catch(Exception exception)
+			{
+				Hydra.Log?.LogWarning($"[Chaos] own vent hop failed: {exception.Message}");
 
-			return moved;
+				return false;
+			}
+		}
+
+		private int VentCount()
+		{
+			try
+			{
+				if(ShipStatus.Instance.AllVents != null && ShipStatus.Instance.AllVents.Length > 0) return ShipStatus.Instance.AllVents.Length;
+			}
+			catch { }
+
+			return 0;
 		}
 
 		private bool RandomSabotage()
@@ -113,22 +124,6 @@ namespace HydraMenu.modules.troll
 			catch
 			{
 				return false;
-			}
-		}
-
-		private float NextFloat()
-		{
-			return (float)(random.NextDouble() * 2.0 - 1.0);
-		}
-
-		private void Shuffle(List<Vector2> list)
-		{
-			for(int i = list.Count - 1; i > 0; i--)
-			{
-				int j = random.Next(i + 1);
-				Vector2 value = list[i];
-				list[i] = list[j];
-				list[j] = value;
 			}
 		}
 	}
