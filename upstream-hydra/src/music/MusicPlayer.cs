@@ -404,6 +404,40 @@ namespace HydraMenu.music
 			if(index >= Tracks.Count) index = -1;
 		}
 
+		// Called once from Hydra.Load: creates the music folder (and a small README) so nobody
+		// has to create it by hand, and logs where it is.
+		public static void Initialize()
+		{
+			try
+			{
+				string path = Folder;
+
+				if(!Directory.Exists(path)) Directory.CreateDirectory(path);
+
+				string readme = Path.Combine(path, "README.txt");
+
+				if(!File.Exists(readme))
+				{
+					string text =
+						"HydraPlusPlus music folder\r\n" +
+						"===========================\r\n\r\n" +
+						"Put your songs in this folder (subfolders are fine).\r\n\r\n" +
+						"Supported: mp3, m4a, mp4, aac, wma, wav, ogg, flac.\r\n" +
+						"Files without an extension are detected by their content.\r\n\r\n" +
+						"Then open the game menu, go to the Music tab and press \"Refresh list\".\r\n" +
+						"You can delete this file, it is only created once.\r\n";
+
+					File.WriteAllText(readme, text);
+				}
+
+				Hydra.Log?.LogInfo($"[Music] folder ready: {path}");
+			}
+			catch(Exception exception)
+			{
+				Hydra.Log?.LogWarning($"[Music] folder setup failed: {exception.Message}");
+			}
+		}
+
 		public static void OpenFolder()
 		{
 			try

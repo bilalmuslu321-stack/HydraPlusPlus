@@ -35,7 +35,7 @@ namespace HydraMenu.ui.sections
 			GUILayout.Space(5);
 
 			GUILayout.Label("Music:");
-			GUILayout.Label("The music player has its own tab (Music). Drop your songs into:");
+			GUILayout.Label("The music player has its own tab (Music). The folder is created automatically:");
 			GUILayout.Label($"  {HydraMenu.music.MusicPlayer.Folder}");
 
 			GUILayout.Space(5);
