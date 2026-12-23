@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace HydraMenu;
 
-[BepInPlugin("com.mrd.hydramenu", "Hydra", "2.4.0.0")]
+[BepInPlugin("com.mrd.hydramenu", "Hydra", "2.5.0.0")]
 [BepInProcess("Among Us.exe")]
 internal class Hydra : BasePlugin
 {

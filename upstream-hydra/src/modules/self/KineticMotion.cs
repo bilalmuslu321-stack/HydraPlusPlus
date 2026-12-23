@@ -30,7 +30,8 @@ namespace HydraMenu.modules.self
 			"Dizzy wobble",
 			"Shoulder",
 			"Above head",
-			"Follow behind"
+			"Follow behind",
+			"Glitch"
 		};
 
 		public KineticMotion() : base("KineticMotion") { }
@@ -163,6 +164,11 @@ namespace HydraMenu.modules.self
 
 				case "Follow behind":
 					return axis * radius;
+
+				case "Glitch":
+					// Random jump inside the radius on every tick: the body teleports around the
+					// target instead of travelling, which reads as a broken connection.
+					return new Vector2(Random.Range(-1f, 1f), Random.Range(-1f, 1f)) * radius;
 
 				default:
 					return Circle(time * 2f) * radius;

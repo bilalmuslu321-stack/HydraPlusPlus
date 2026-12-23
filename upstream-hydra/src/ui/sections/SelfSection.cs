@@ -61,8 +61,12 @@ namespace HydraMenu.ui.sections
 			ModuleManager.autoEvadeTeleport.OnlyWhenAlive = GUILayout.Toggle(ModuleManager.autoEvadeTeleport.OnlyWhenAlive, "  Only while alive");
 			GUILayout.Space(5);
 			Controls.FeatureToggle(ModuleManager.fpsUnlocker, "FPS Unlocker");
-			GUILayout.Label($"  Target FPS: {ModuleManager.fpsUnlocker.TargetFps}");
-			ModuleManager.fpsUnlocker.TargetFps = (int)GUILayout.HorizontalSlider(ModuleManager.fpsUnlocker.TargetFps, 30, 1000);
+			GUILayout.Label($"  Target FPS: {ModuleManager.fpsUnlocker.TargetFps} (max 999)");
+
+			// The slider returns a float; a NaN/inf value would corrupt the int cast, so it is
+			// validated before it is stored and the module clamps it to 30-999 anyway
+			float targetFps = GUILayout.HorizontalSlider(ModuleManager.fpsUnlocker.TargetFps, 30, 999);
+			if(float.IsFinite(targetFps)) ModuleManager.fpsUnlocker.TargetFps = Mathf.RoundToInt(targetFps);
 			Controls.FeatureToggle(ModuleManager.colorSniper, "Color Sniper");
 			GUILayout.Label($"  Target color: {ModuleManager.colorSniper.TargetColor}");
 			ModuleManager.colorSniper.TargetColor = (byte)GUILayout.HorizontalSlider(ModuleManager.colorSniper.TargetColor, 0, 17);

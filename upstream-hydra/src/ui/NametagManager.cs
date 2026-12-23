@@ -63,6 +63,9 @@ namespace HydraMenu.ui
 						: (player.Data.PlayerName ?? "");
 					if(name.Length > 64) name = name.Substring(0, 64);
 
+					// Streamer mode: never draw a real nickname, on screen or in a screenshot
+					if(StreamerMode.Enabled) name = StreamerMode.Alias(player);
+
 					if(ModuleManager.nameTagColors != null && ModuleManager.nameTagColors.Enabled)
 					{
 						string bodyHex = GetPlayerColorHex(player.Data);

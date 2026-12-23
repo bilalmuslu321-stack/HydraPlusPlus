@@ -9,9 +9,14 @@ namespace HydraMenu.ui.sections
 		public MenuSection() : base("Menu") { }
 
 		private byte configIndex = 0;
+		private bool resetArmed = false;
 
 		public override void Render()
 		{
+			// Global feature search, right at the top where it is found first
+			MenuSearch.Render();
+			GUILayout.Space(8);
+
 			GUILayout.Label($"{PlusSettings.T("Language")}: {PlusSettings.LanguageName(PlusSettings.CurrentLanguage)}");
 
 			// Five languages per row, as many rows as needed
@@ -34,6 +39,9 @@ namespace HydraMenu.ui.sections
 			}
 
 			Hydra.notifications.DisableNotifications = GUILayout.Toggle(Hydra.notifications.DisableNotifications, PlusSettings.T("Disable Notifications"));
+
+			// Hides every player name the mod draws (nametags, Players tab, chat log)
+			StreamerMode.Enabled = GUILayout.Toggle(StreamerMode.Enabled, "Streamer Mode (hide player names)");
 
 			GUILayout.Label($"{PlusSettings.T("Primary Color")}: {Styles.primaryColor}");
 			Styles.primaryColor = (Styles.UIColors)GUILayout.HorizontalSlider((float)Styles.primaryColor, 0, Styles.ColorValues.Count - 1);
@@ -90,6 +98,40 @@ namespace HydraMenu.ui.sections
 			{
 				Process.Start("explorer.exe", Hydra.config.CONFIG_PATH);
 			}
+			GUILayout.EndHorizontal();
+
+			// Save system: every save keeps the previous file in Hydra/Backups, so a broken session
+			// can be rolled back, and the whole menu can be reset to its defaults
+			GUILayout.BeginHorizontal();
+
+			if(GUILayout.Button("Restore Previous Session"))
+			{
+				resetArmed = false;
+
+				if(Hydra.config.RestoreLastBackup(Hydra.config.currentConfig))
+				{
+					Hydra.notifications.Send("Config", "The previous session's settings have been restored.");
+				}
+				else
+				{
+					Hydra.notifications.Send("Config", "No backup of this config exists yet. Save again and a copy of the old state is kept.");
+				}
+			}
+
+			if(GUILayout.Button(resetArmed ? "Click again to confirm reset" : "Reset All Settings"))
+			{
+				if(!resetArmed)
+				{
+					resetArmed = true;
+				}
+				else
+				{
+					resetArmed = false;
+					Hydra.config.ResetToDefaults();
+					Hydra.notifications.Send("Config", "Every setting is back to its default (a backup of the old state was kept).");
+				}
+			}
+
 			GUILayout.EndHorizontal();
 
 			// Cosmetics live here now instead of in a tab of their own

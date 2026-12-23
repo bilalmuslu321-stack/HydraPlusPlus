@@ -147,6 +147,7 @@ namespace HydraMenu.modules
 		public static NonHostChaos nonHostChaos = new NonHostChaos();
 		public static ColorSniper colorSniper = new ColorSniper();
 		public static FpsUnlocker fpsUnlocker = new FpsUnlocker();
+	public static MimicPlayer mimicPlayer = new MimicPlayer();
 		public static FreeCam freeCam = new FreeCam();
 		public static FreeMedbayScan freeMedbayScan = new FreeMedbayScan();
 		public static HandAnimations handAnimations = new HandAnimations();
@@ -349,6 +350,7 @@ namespace HydraMenu.modules
 				cameraZoomOut,
 				colorSniper,
 				fpsUnlocker,
+				mimicPlayer,
 				freeCam,
 				freeMedbayScan,
 				handAnimations,

@@ -36,7 +36,7 @@ namespace HydraMenu.modules.host
 
 			foreach(PlayerControl player in PlayerControl.AllPlayerControls)
 			{
-				if(player == PlayerControl.LocalPlayer || player.Data == null || player.Data.PlayerLevel >= MinLevel) return;
+				if(player == PlayerControl.LocalPlayer || player.Data == null || player.Data.PlayerLevel >= MinLevel) continue;
 
 				KickPlayer(player, player.Data.PlayerLevel);
 			}
