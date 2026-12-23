@@ -1,4 +1,6 @@
-﻿namespace HydraMenu.modules.misc
+﻿using HydraMenu.ui;
+
+namespace HydraMenu.modules.misc
 {
 	internal class ChatLogger : Module
 	{
@@ -11,7 +13,7 @@
 		{
 			if(sender.Data == null) return;
 
-			Hydra.Log.LogMessage($"[ChatLogger] {sender.Data.PlayerName}: {text}");
+			Hydra.Log.LogMessage($"[ChatLogger] {StreamerMode.Name(sender)}: {text}");
 		}
 
 		protected override void OnEnable()

@@ -96,7 +96,7 @@ namespace HydraMenu.ui.sections
 		{
 			Rect playerInfo = new Rect(0, position * PlayerButtonSize.y, PlayerButtonSize.x, PlayerButtonSize.y);
 
-			string playerName = player.Data.PlayerName;
+			string playerName = StreamerMode.Name(player);
 			playerName += $"\n<color=\"{GetRoleColor(player.Data.RoleType)}\">{player.Data.RoleType}</color>";
 
 			GUIStyle style = player == selectedPlayer ? Styles.PlayerBoxActive : Styles.PlayerBox;
@@ -133,7 +133,7 @@ namespace HydraMenu.ui.sections
 			// If we want to get a player's name, we have to use NetworkedPlayerInfo::PlayerName instead of PlayerControl::name to avoid
 			// getting the incorrect name if the player is shapeshifted to another player
 			string playerInfo =
-				$"Name: {target.Data.PlayerName} ({Utilities.GetPlayerColor(target.Data)})" +
+				$"Name: {StreamerMode.Name(target)} ({Utilities.GetPlayerColor(target.Data)})" +
 				$"\nRole: {target.Data.RoleType}" +
 				$"\nState: " + (target.Data.IsDead ? "Dead" : "Alive");
 
@@ -166,6 +166,13 @@ namespace HydraMenu.ui.sections
 			}
 
 			Controls.PlayerSpecificToggle("Whisper", ModuleManager.whisper, target);
+
+			// Mimic: replay the selected player's movement after a short delay
+			GUILayout.BeginHorizontal();
+			Controls.PlayerSpecificToggle("Mimic", ModuleManager.mimicPlayer, target);
+			ModuleManager.mimicPlayer.Delay = Mathf.Round(GUILayout.HorizontalSlider(ModuleManager.mimicPlayer.Delay, 0.1f, 1f) * 10f) / 10f;
+			GUILayout.Label($"  Delay: {ModuleManager.mimicPlayer.Delay:F1}s");
+			GUILayout.EndHorizontal();
 
 			GUILayout.BeginHorizontal();
 			if(GUILayout.Button("Teleport"))

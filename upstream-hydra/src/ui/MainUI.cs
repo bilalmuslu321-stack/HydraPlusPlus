@@ -353,6 +353,22 @@ namespace HydraMenu.ui
 			Styles.ClearCache();
 		}
 
+		// Global search entry point: switch to the tab that owns a feature. Unknown or hidden
+		// names are ignored, so a stale search index can never leave the user on a blank tab.
+		public void GoToTab(string tabName)
+		{
+			if(string.IsNullOrEmpty(tabName)) return;
+
+			for(int i = 0; i < sections.Length; i++)
+			{
+				if(sections[i] == null || sections[i].name != tabName) continue;
+				if(sections[i].Hidden) return;
+
+				activeTab = (byte)i;
+				return;
+			}
+		}
+
 		public class MainUIConfig
 		{
 			public PlusSettings.Config Plus { get; set; }

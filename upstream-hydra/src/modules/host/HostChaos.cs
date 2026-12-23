@@ -1,8 +1,10 @@
+using BepInEx.Unity.IL2CPP.Utils.Collections;
 using HydraMenu.features;
 using HydraMenu.modules.self;
 using HydraMenu.network;
 using InnerNet;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -139,13 +141,22 @@ namespace HydraMenu.modules.host
 			return count;
 		}
 
-		// Fire every sabotage, then repair it in the same burst: the map flashes instead of
-		// leaving a real emergency running.
+		// Fire every sabotage now and repair it half a second later, so the map actually shows
+		// the emergency (lights dropping for a moment) instead of blinking in a single frame.
 		private bool DoSabotageFlicker()
 		{
 			try
 			{
 				Sabotage.SabotageAll();
+
+				if(AmongUsClient.Instance != null)
+				{
+					AmongUsClient.Instance.StartCoroutine(FixSabotagesLater().WrapToIl2Cpp());
+
+					return true;
+				}
+
+				// No client to run the coroutine on: fall back to the instant flash
 				Sabotage.FixAllSabotages();
 
 				return true;
@@ -154,7 +165,24 @@ namespace HydraMenu.modules.host
 			{
 				Hydra.Log?.LogWarning($"[Chaos] sabotage flicker failed: {exception.Message}");
 
+				// Never leave a real sabotage running because the coroutine failed
+				try { Sabotage.FixAllSabotages(); } catch { }
+
 				return false;
+			}
+		}
+
+		private IEnumerator FixSabotagesLater()
+		{
+			yield return Effects.Wait(0.5f);
+
+			try
+			{
+				Sabotage.FixAllSabotages();
+			}
+			catch(Exception exception)
+			{
+				Hydra.Log?.LogWarning($"[Chaos] deferred sabotage fix failed: {exception.Message}");
 			}
 		}
 

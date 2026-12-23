@@ -25,6 +25,8 @@ namespace HydraMenu.ui
 		};
 
 		public static Language CurrentLanguage = Language.English;
+		// Replaces every drawn player name with "Player N" (Menu tab toggle)
+		public static bool StreamerMode;
 		public static bool EspEnabled;
 		public static bool ShowNames = true;
 		public static bool ShowDistance = true;
@@ -358,6 +360,7 @@ namespace HydraMenu.ui
 		public class Config
 		{
 			public Language Language { get; set; } = Language.English;
+			public bool StreamerMode { get; set; }
 			public bool EspEnabled { get; set; }
 			public bool ShowNames { get; set; } = true;
 			public bool ShowDistance { get; set; } = true;
@@ -367,13 +370,14 @@ namespace HydraMenu.ui
 			public float FontSize { get; set; } = 14f;
 		}
 
-		public static Config Save() => new Config { Language = CurrentLanguage, EspEnabled = EspEnabled, ShowNames = ShowNames,
+		public static Config Save() => new Config { Language = CurrentLanguage, StreamerMode = StreamerMode, EspEnabled = EspEnabled, ShowNames = ShowNames,
 			ShowDistance = ShowDistance, ShowDead = ShowDead, OnlyImpostors = OnlyImpostors, MarkerColor = MarkerColor, FontSize = FontSize };
 
 		public static void Load(Config config)
 		{
 			if(config == null) return;
 			CurrentLanguage = Enum.IsDefined(typeof(Language), config.Language) ? config.Language : Language.English;
+			StreamerMode = config.StreamerMode;
 			MarkerColor = Enum.IsDefined(typeof(EspColor), config.MarkerColor) ? config.MarkerColor : EspColor.Cyan;
 			EspEnabled = config.EspEnabled;
 			ShowNames = config.ShowNames;
