@@ -207,37 +207,43 @@ namespace HydraMenu.modules.esp
 
 				for(int i = 0; i < count; i++)
 				{
-					PlayerControl player = PlayerControl.AllPlayerControls[i];
-
-					if(player == null || player == local || player.Data == null || player.Data.Disconnected) continue;
-
-					Vector2 relative = new Vector2(player.transform.position.x - localPos.x, player.transform.position.y - localPos.y);
-					Vector2 scaled = new Vector2(relative.x / range * radius, relative.y / range * radius);
-					if(scaled.magnitude > radius) scaled = scaled.normalized * radius;
-
-					// World Y up maps to screen Y down in IMGUI
-					Vector2 dotPos = new Vector2(center.x + scaled.x, center.y - scaled.y);
-
-					Color color;
-					string symbol;
-
-					if(player.Data.IsDead)
+					// Per-player isolation: a single bad row (null outfit, disconnected mid-load)
+					// must not stop the dots of the remaining players
+					try
 					{
-						color = new Color(0.5f, 0.5f, 0.5f, 0.8f);
-						symbol = ShowIcons ? "x" : "●";
-					}
-					else if(player.Data.Role != null && player.Data.Role.IsImpostor)
-					{
-						color = new Color(1f, 0.25f, 0.25f);
-						symbol = ShowIcons ? "▲" : "●";
-					}
-					else
-					{
-						color = new Color(0.3f, 0.6f, 1f);
-						symbol = ShowIcons ? "■" : "●";
-					}
+						PlayerControl player = PlayerControl.AllPlayerControls[i];
 
-					DrawDot(dotPos, color, symbol);
+						if(player == null || player == local || player.Data == null || player.Data.Disconnected) continue;
+
+						Vector2 relative = new Vector2(player.transform.position.x - localPos.x, player.transform.position.y - localPos.y);
+						Vector2 scaled = new Vector2(relative.x / range * radius, relative.y / range * radius);
+						if(scaled.magnitude > radius) scaled = scaled.normalized * radius;
+
+						// World Y up maps to screen Y down in IMGUI
+						Vector2 dotPos = new Vector2(center.x + scaled.x, center.y - scaled.y);
+
+						Color color;
+						string symbol;
+
+						if(EspColors.IsDead(player))
+						{
+							color = new Color(0.5f, 0.5f, 0.5f, 0.8f);
+							symbol = ShowIcons ? "x" : "●";
+						}
+						else if(EspColors.IsImpostor(player))
+						{
+							color = new Color(1f, 0.25f, 0.25f);
+							symbol = ShowIcons ? "▲" : "●";
+						}
+						else
+						{
+							color = new Color(0.3f, 0.6f, 1f);
+							symbol = ShowIcons ? "■" : "●";
+						}
+
+						DrawDot(dotPos, color, symbol);
+					}
+					catch { }
 				}
 
 				if(ShowBodies)
@@ -246,14 +252,18 @@ namespace HydraMenu.modules.esp
 
 					foreach(GameObject bodyObject in bodyObjects)
 					{
-						DeadBody deadBody = bodyObject.GetComponent<DeadBody>();
-						if(deadBody == null) continue;
+						try
+						{
+							DeadBody deadBody = bodyObject.GetComponent<DeadBody>();
+							if(deadBody == null) continue;
 
-						Vector2 relative = new Vector2(deadBody.transform.position.x - localPos.x, deadBody.transform.position.y - localPos.y);
-						Vector2 scaled = new Vector2(relative.x / range * radius, relative.y / range * radius);
-						if(scaled.magnitude > radius) scaled = scaled.normalized * radius;
+							Vector2 relative = new Vector2(deadBody.transform.position.x - localPos.x, deadBody.transform.position.y - localPos.y);
+							Vector2 scaled = new Vector2(relative.x / range * radius, relative.y / range * radius);
+							if(scaled.magnitude > radius) scaled = scaled.normalized * radius;
 
-						DrawDot(new Vector2(center.x + scaled.x, center.y - scaled.y), Color.yellow, ShowIcons ? "✚" : "●");
+							DrawDot(new Vector2(center.x + scaled.x, center.y - scaled.y), Color.yellow, ShowIcons ? "✚" : "●");
+						}
+						catch { }
 					}
 				}
 			}

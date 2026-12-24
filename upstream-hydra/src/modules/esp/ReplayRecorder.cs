@@ -76,26 +76,32 @@ namespace HydraMenu.modules.esp
 
 				for(int i = 0; i < count; i++)
 				{
-					PlayerControl player = PlayerControl.AllPlayerControls[i];
-
-					if(player == null || player.Data == null || player.Data.Disconnected) continue;
-					if(player.Data.IsDead && !ShowGhosts && player != PlayerControl.LocalPlayer) continue;
-
-					Vector2 position = player.transform.position;
-					if(!Finite(position)) continue;
-
-					if(!tracks.TryGetValue(player.PlayerId, out Track track))
+					try
 					{
-						track = new Track();
-						tracks[player.PlayerId] = track;
+						PlayerControl player = PlayerControl.AllPlayerControls[i];
+
+						if(player == null || player.Data == null || player.Data.Disconnected) continue;
+
+						bool dead = EspColors.IsDead(player);
+						if(dead && !ShowGhosts && player != PlayerControl.LocalPlayer) continue;
+
+						Vector2 position = player.transform.position;
+						if(!Finite(position)) continue;
+
+						if(!tracks.TryGetValue(player.PlayerId, out Track track))
+						{
+							track = new Track();
+							tracks[player.PlayerId] = track;
+						}
+
+						track.color = ColorFor(player, dead);
+						track.dead = dead;
+						track.lastSeen = now;
+						track.points.Add(position);
+
+						while(track.points.Count > limit) track.points.RemoveAt(0);
 					}
-
-					track.color = ColorFor(player);
-					track.dead = player.Data.IsDead;
-					track.lastSeen = now;
-					track.points.Add(position);
-
-					while(track.points.Count > limit) track.points.RemoveAt(0);
+					catch { }
 				}
 
 				// Forget players that left the lobby (or stopped reporting for five seconds)
@@ -165,6 +171,8 @@ namespace HydraMenu.modules.esp
 
 				foreach(KeyValuePair<byte, Track> entry in tracks)
 				{
+					try
+					{
 					Track track = entry.Value;
 					if(track.points.Count == 0) continue;
 
@@ -186,6 +194,8 @@ namespace HydraMenu.modules.esp
 					headColor.a = 1f;
 
 					OverlayDraw.Fill(new Rect(head.x - 2f, head.y - 2f, 4f, 4f), headColor);
+					}
+					catch { }
 				}
 			}
 			catch { }
@@ -199,20 +209,12 @@ namespace HydraMenu.modules.esp
 			return new Vector2(center.x + offset.x, center.y - offset.y);
 		}
 
-		private bool UseRoleColorFor(PlayerControl player)
+		private Color ColorFor(PlayerControl player, bool dead)
 		{
-			return UseRoleColor && player.Data.Role != null && player.Data.Role.IsImpostor;
-		}
+			if(dead) return new Color(0.6f, 0.6f, 0.6f, 1f);
+			if(UseRoleColor && EspColors.IsImpostor(player)) return new Color(1f, 0.25f, 0.25f, 1f);
 
-		private Color ColorFor(PlayerControl player)
-		{
-			if(player.Data.IsDead) return new Color(0.6f, 0.6f, 0.6f, 1f);
-			if(UseRoleColorFor(player)) return new Color(1f, 0.25f, 0.25f, 1f);
-
-			Color color = player.Data.Color;
-			color.a = 1f;
-
-			return color;
+			return EspColors.Body(player);
 		}
 
 		private static bool Finite(Vector2 value)
