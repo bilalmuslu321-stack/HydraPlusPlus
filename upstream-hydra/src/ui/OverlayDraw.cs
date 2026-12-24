@@ -2,33 +2,47 @@ using UnityEngine;
 
 namespace HydraMenu.ui
 {
-	// Small drawing helpers for the ESP overlays that need real shapes (boxes, borders, trail
-	// lines). Unity's GUI.Box only gives a skin frame, so the shapes are drawn from one cached
-	// 1x1 white texture with GUI.color as the tint - no per-call allocations and no Texture2D
-	// churn. Everything here is a no-op outside the Repaint pass.
+	// Shape helpers for the ESP overlays (boxes, borders, trail lines).
+	//
+	// Drawing goes through GUI.Box with the engine built-in Texture2D.whiteTexture as the style
+	// background, exactly like MalumMenu/Hydralum do (GUIStylePreset + GuiDraw). GUI.DrawTexture
+	// is deliberately NOT used here: the runtime texture-drawing path is the same family of
+	// interop calls that this game strips (GUI.DoTextField is gone for the same reason), and a
+	// throw inside a feature's RenderEsp silently killed the whole overlay. GUI.color tints the
+	// white texture, so one cached style covers every colour.
 	internal static class OverlayDraw
 	{
-		private static Texture2D white;
+		private static GUIStyle fillStyle;
 
-		private static Texture2D White()
+		private static GUIStyle FillStyle()
 		{
-			if(white != null) return white;
+			if(fillStyle == null)
+			{
+				fillStyle = new GUIStyle(GUI.skin.box)
+				{
+					normal = { background = Texture2D.whiteTexture },
+					border = new RectOffset(),
+					padding = new RectOffset(),
+					margin = new RectOffset()
+				};
+			}
 
-			white = new Texture2D(1, 1);
-			white.SetPixel(0, 0, Color.white);
-			white.Apply();
+			return fillStyle;
+		}
 
-			return white;
+		private static bool CanDraw()
+		{
+			return Event.current != null && Event.current.type == EventType.Repaint;
 		}
 
 		public static void Fill(Rect rect, Color color)
 		{
-			if(Event.current == null || Event.current.type != EventType.Repaint) return;
+			if(!CanDraw()) return;
 			if(rect.width <= 0f || rect.height <= 0f) return;
 
 			Color previous = GUI.color;
-			GUI.color = color;
-			GUI.DrawTexture(rect, White());
+			GUI.color = new Color(color.r, color.g, color.b, color.a * previous.a);
+			GUI.Box(rect, GUIContent.none, FillStyle());
 			GUI.color = previous;
 		}
 
@@ -43,19 +57,27 @@ namespace HydraMenu.ui
 			Fill(new Rect(rect.xMax - t, rect.y, t, rect.height), color);
 		}
 
-		// Rotated bar between two points (IMGUI has no line primitive)
+		// Rotated bar between two points (IMGUI has no line primitive); the matrix is restored
+		// even if the fill bails out, so a bad rect can never skew the rest of the overlay.
 		public static void Line(Vector2 from, Vector2 to, Color color, float thickness)
 		{
-			if(Event.current == null || Event.current.type != EventType.Repaint) return;
+			if(!CanDraw()) return;
 
 			Vector2 delta = to - from;
 			float length = delta.magnitude;
 			if(length <= 0.01f) return;
 
 			Matrix4x4 previous = GUI.matrix;
-			GUIUtility.RotateAroundPivot(Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg, from);
-			Fill(new Rect(from.x, from.y - Mathf.Max(1f, thickness) * 0.5f, length, Mathf.Max(1f, thickness)), color);
-			GUI.matrix = previous;
+
+			try
+			{
+				GUIUtility.RotateAroundPivot(Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg, from);
+				Fill(new Rect(from.x, from.y - Mathf.Max(1f, thickness) * 0.5f, length, Mathf.Max(1f, thickness)), color);
+			}
+			finally
+			{
+				GUI.matrix = previous;
+			}
 		}
 	}
 }
