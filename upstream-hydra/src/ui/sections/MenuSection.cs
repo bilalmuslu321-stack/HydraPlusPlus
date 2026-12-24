@@ -13,6 +13,9 @@ namespace HydraMenu.ui.sections
 
 		public override void Render()
 		{
+			// Build line: answers "did I actually install the new DLL?" at a glance
+			GUILayout.Label($"<color=#9a9a9a>HydraPlusPlus 2.7 · {Hydra.modules.moduleList.Length} modules · {Keybinds.BoundCount} keybind(s)</color>");
+
 			// Global feature search, right at the top where it is found first
 			MenuSearch.Render();
 			GUILayout.Space(8);
@@ -55,6 +58,42 @@ namespace HydraMenu.ui.sections
 			if(GUILayout.Button(PlusSettings.T("Apply Changes")))
 			{
 				Styles.ClearCache();
+			}
+
+			GUILayout.Space(6);
+			GUILayout.Label("<b>─── Theme ───</b>");
+			GUILayout.Label($"Style: {Themes.ModeName(Themes.Current)}");
+
+			if(GUILayout.Button("Cycle theme (solid / gradient / RGB)"))
+			{
+				Themes.Next();
+				Styles.ClearCache();
+			}
+
+			if(Themes.Current != Themes.Mode.Solid)
+			{
+				GUILayout.Label($"Speed: {Themes.Speed:F2}");
+				Themes.Speed = Mathf.Round(GUILayout.HorizontalSlider(Themes.Speed, 0.05f, 1f) * 100f) / 100f;
+			}
+
+			if(Themes.Current == Themes.Mode.Gradient)
+			{
+				GUILayout.Label($"Second colour: {Themes.Secondary}");
+				Themes.Secondary = (Styles.UIColors)GUILayout.HorizontalSlider((float)Themes.Secondary, 0, Styles.ColorValues.Count - 1);
+			}
+
+			GUILayout.Space(6);
+			GUILayout.Label("<b>─── Notifications ───</b>");
+			GUILayout.Label($"Position: {NotificationManager.Alignment}");
+			NotificationManager.Alignment = (ToastAlignment)GUILayout.HorizontalSlider((float)NotificationManager.Alignment, 0, 3);
+
+			string maxToasts = NotificationManager.MaxOnScreen == 0 ? "auto" : NotificationManager.MaxOnScreen.ToString();
+			GUILayout.Label($"Max on screen: {maxToasts}");
+			NotificationManager.MaxOnScreen = Mathf.RoundToInt(GUILayout.HorizontalSlider(NotificationManager.MaxOnScreen, 0, 12));
+
+			if(GUILayout.Button("Test notification"))
+			{
+				Hydra.notifications.Send("Test", $"Toasts now stack from {NotificationManager.Alignment}.");
 			}
 
 			if(GUILayout.Button(PlusSettings.T("Eject")))

@@ -4,10 +4,25 @@ using UnityEngine;
 
 namespace HydraMenu.ui
 {
+	// Where the toasts stack from. The game's own notifications are fixed, so this only moves
+	// the mod's boxes out of the way of whatever HUD the user has on that side.
+	internal enum ToastAlignment
+	{
+		BottomRight,
+		BottomLeft,
+		TopRight,
+		TopLeft
+	}
+
 	internal class NotificationManager : MonoBehaviour
 	{
 		private readonly List<Notification> notifications = new List<Notification>();
 		public bool DisableNotifications { get; set; } = false;
+
+		public static ToastAlignment Alignment { get; set; } = ToastAlignment.BottomRight;
+
+		// 0 = as many as fit on the screen height
+		public static int MaxOnScreen { get; set; } = 0;
 
 		public static Vector2 BoxSize
 		{
@@ -70,8 +85,12 @@ namespace HydraMenu.ui
 
 		private void RenderNotification(byte position, Notification notification)
 		{
-			float boxX = Screen.width - BoxSize.x;
-			float boxY = Screen.height - (int)(BoxSize.y * (position + 1));
+			bool left = Alignment == ToastAlignment.BottomLeft || Alignment == ToastAlignment.TopLeft;
+
+			float boxX = left ? 0f : Screen.width - BoxSize.x;
+			float boxY = Alignment == ToastAlignment.BottomRight || Alignment == ToastAlignment.BottomLeft
+				? Screen.height - (int)(BoxSize.y * (position + 1))
+				: (int)(BoxSize.y * position);
 
 			GUI.Box(new Rect(boxX, boxY, BoxSize.x, BoxSize.y), notification.title);
 
@@ -82,6 +101,8 @@ namespace HydraMenu.ui
 
 		public int GetMaxNotifications()
 		{
+			if(MaxOnScreen > 0) return Mathf.Clamp(MaxOnScreen, 1, 12);
+
 			return Screen.height / 2 / (int)BoxSize.y;
 		}
 

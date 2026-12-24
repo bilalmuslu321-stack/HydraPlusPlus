@@ -74,6 +74,11 @@ namespace HydraMenu.ui
 
 			new Entry { Tab = "Logging", Feature = "Log players / lobby", Keywords = "log logging record lobby id players history" },
 
+			new Entry { Tab = "Keys", Feature = "Keybinds", Keywords = "keybind hotkey key bind shortcut panic console" },
+			new Entry { Tab = "Menu", Feature = "Theme (gradient / RGB)", Keywords = "theme gradient rgb colour accent rainbow animation" },
+			new Entry { Tab = "Menu", Feature = "Notification layout", Keywords = "toast notification position max stack corner" },
+			new Entry { Tab = "Menu", Feature = "Console", Keywords = "console command line terminal fps vent tp" },
+			new Entry { Tab = "ESP", Feature = "Replay panel", Keywords = "replay trail history movement" },
 			new Entry { Tab = "Menu", Feature = "Language", Keywords = "language translation turkish english locale" },
 			new Entry { Tab = "Menu", Feature = "Streamer Mode", Keywords = "streamer stream twitch youtube nickname hide privacy" },
 			new Entry { Tab = "Menu", Feature = "Configs / save system", Keywords = "config save load backup restore session reset default" },

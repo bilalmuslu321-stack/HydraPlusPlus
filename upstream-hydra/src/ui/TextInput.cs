@@ -26,8 +26,31 @@ namespace HydraMenu.ui
 			focusedId = null;
 		}
 
+		// True while any input box owns the keyboard, so keybinds do not fire on the letters the
+		// user types into a field
+		public static bool IsTyping
+		{
+			get { return focusedId != null; }
+		}
+
+		public static void Focus(string id)
+		{
+			focusedId = id;
+		}
+
 		public static string Draw(string id, string value, float width, bool drawHint = true)
 		{
+			bool submitted;
+
+			return Draw(id, value, width, drawHint, out submitted);
+		}
+
+		// Console variant: reports whether Enter was pressed, so a command line can submit and
+		// keep the caret in the box instead of losing focus on every command
+		public static string Draw(string id, string value, float width, bool drawHint, out bool submitted)
+		{
+			submitted = false;
+
 			if(value == null) value = "";
 
 			float scale = Mathf.Max(0.5f, MainUI.scale);
@@ -65,6 +88,8 @@ namespace HydraMenu.ui
 					}
 					else if(currentEvent.keyCode == KeyCode.Return || currentEvent.keyCode == KeyCode.KeypadEnter || currentEvent.keyCode == KeyCode.Escape)
 					{
+						if(currentEvent.keyCode != KeyCode.Escape) submitted = true;
+
 						focusedId = null;
 						currentEvent.Use();
 					}
