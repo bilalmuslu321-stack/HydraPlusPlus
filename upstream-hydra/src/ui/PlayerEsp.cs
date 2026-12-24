@@ -10,7 +10,17 @@ namespace HydraMenu.ui
 
 		public static void Render()
 		{
-			if(!PlusSettings.EspEnabled || Event.current.type != EventType.Repaint || ShipStatus.Instance == null || MeetingHud.Instance != null) return;
+			if(!PlusSettings.EspEnabled || Event.current == null || Event.current.type != EventType.Repaint || ShipStatus.Instance == null || MeetingHud.Instance != null) return;
+
+			try
+			{
+				RenderMarkers();
+			}
+			catch { }
+		}
+
+		private static void RenderMarkers()
+		{
 			PlayerControl local = PlayerControl.LocalPlayer;
 			Camera camera = Camera.main;
 			if(local == null || local.Data == null || camera == null || Screen.width <= 0 || Screen.height <= 0 || PlayerControl.AllPlayerControls == null) return;

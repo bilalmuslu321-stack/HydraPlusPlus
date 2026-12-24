@@ -14,7 +14,7 @@ namespace HydraMenu.ui.sections
 		public override void Render()
 		{
 			// Build line: answers "did I actually install the new DLL?" at a glance
-			GUILayout.Label($"<color=#9a9a9a>HydraPlusPlus 2.7 · {Hydra.modules.moduleList.Length} modules · {Keybinds.BoundCount} keybind(s)</color>");
+			GUILayout.Label($"<color=#9a9a9a>HydraPlusPlus 2.8 · {Hydra.modules.moduleList.Length} modules · {Keybinds.BoundCount} keybind(s)</color>");
 
 			// Global feature search, right at the top where it is found first
 			MenuSearch.Render();

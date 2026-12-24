@@ -14,6 +14,12 @@ namespace HydraMenu.ui.sections
 				GUILayout.Label("You are not currently in a game, these options will not work.");
 			}
 
+			// Visibility diagnostics: the frame counter proves the overlay pass runs, and the error
+			// line names the feature that threw (one bad feature used to kill every overlay after it)
+			string overlayError = EspRenderer.LastError.Length == 0 ? "none" : EspRenderer.LastError;
+			GUILayout.Label($"<color=#9a9a9a>Overlay pass: {EspRenderer.Frames} frames · last error: {overlayError}</color>");
+			EspRenderer.OverlayTest = GUILayout.Toggle(EspRenderer.OverlayTest, "Overlay test rectangle (top-left)");
+
 			GUILayout.Space(5);
 			GUILayout.Label("Box ESP:");
 			Controls.FeatureToggle(ModuleManager.boxEsp, "Box ESP (rectangle around players)");
@@ -25,6 +31,7 @@ namespace HydraMenu.ui.sections
 
 			GUILayout.Space(5);
 			GUILayout.Label("Radar:");
+			Controls.FeatureToggle(ModuleManager.playerRadar, "Player Radar (bottom-left panel)");
 			ModuleManager.playerRadar.RightClickTeleport = GUILayout.Toggle(ModuleManager.playerRadar.RightClickTeleport, "  Right-click to teleport");
 			ModuleManager.playerRadar.PositionLocked = GUILayout.Toggle(ModuleManager.playerRadar.PositionLocked, "  Position locked (off = drag with left mouse)");
 			ModuleManager.playerRadar.ShowBorder = GUILayout.Toggle(ModuleManager.playerRadar.ShowBorder, "  Show border");
@@ -78,7 +85,6 @@ namespace HydraMenu.ui.sections
 			Controls.FeatureToggle(ModuleManager.taskArrows, "Task Arrows");
 			Controls.FeatureToggle(ModuleManager.ventEsp, "Vent ESP");
 			Controls.FeatureToggle(ModuleManager.visionRangeEsp, "Vision Range ESP");
-			Controls.FeatureToggle(ModuleManager.playerRadar, "Player Radar");
 			Controls.FeatureToggle(ModuleManager.revealVotes, "Reveal Votes");
 
 			GUILayout.Space(5);
