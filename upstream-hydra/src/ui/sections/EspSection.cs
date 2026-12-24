@@ -50,6 +50,44 @@ namespace HydraMenu.ui.sections
 			ModuleManager.bodyEsp.ShowDistance = GUILayout.Toggle(ModuleManager.bodyEsp.ShowDistance, "  Show distance");
 
 			GUILayout.Space(5);
+			GUILayout.Label("Box ESP:");
+			Controls.FeatureToggle(ModuleManager.boxEsp, "Box ESP (rectangle around players)");
+			ModuleManager.boxEsp.ShowName = GUILayout.Toggle(ModuleManager.boxEsp.ShowName, "  Show name above box");
+			ModuleManager.boxEsp.ShowDead = GUILayout.Toggle(ModuleManager.boxEsp.ShowDead, "  Include dead players");
+			ModuleManager.boxEsp.UseRoleColor = GUILayout.Toggle(ModuleManager.boxEsp.UseRoleColor, "  Role colours (red = impostor)");
+			GUILayout.Label($"  Thickness: {ModuleManager.boxEsp.Thickness:F1}");
+			ModuleManager.boxEsp.Thickness = Mathf.Round(GUILayout.HorizontalSlider(ModuleManager.boxEsp.Thickness, 1f, 4f) * 10f) / 10f;
+
+			GUILayout.Space(5);
+			GUILayout.Label("Radar:");
+			ModuleManager.playerRadar.RightClickTeleport = GUILayout.Toggle(ModuleManager.playerRadar.RightClickTeleport, "  Right-click to teleport");
+			ModuleManager.playerRadar.PositionLocked = GUILayout.Toggle(ModuleManager.playerRadar.PositionLocked, "  Position locked (off = drag with left mouse)");
+			ModuleManager.playerRadar.ShowBorder = GUILayout.Toggle(ModuleManager.playerRadar.ShowBorder, "  Show border");
+			ModuleManager.playerRadar.ShowIcons = GUILayout.Toggle(ModuleManager.playerRadar.ShowIcons, "  Role icons instead of dots");
+			ModuleManager.playerRadar.HideDuringMeetings = GUILayout.Toggle(ModuleManager.playerRadar.HideDuringMeetings, "  Hide during meetings");
+			ModuleManager.playerRadar.ShowBodies = GUILayout.Toggle(ModuleManager.playerRadar.ShowBodies, "  Show dead bodies");
+			GUILayout.Label($"  Size: {ModuleManager.playerRadar.Size}px, range: {ModuleManager.playerRadar.Range:F0}u");
+			ModuleManager.playerRadar.Size = Mathf.RoundToInt(GUILayout.HorizontalSlider(ModuleManager.playerRadar.Size, 60, 400));
+			ModuleManager.playerRadar.Range = Mathf.Round(GUILayout.HorizontalSlider(ModuleManager.playerRadar.Range, 10f, 120f));
+			if(GUILayout.Button("Reset radar position")) 
+			{
+				ModuleManager.playerRadar.OffsetX = 12;
+				ModuleManager.playerRadar.OffsetY = 12;
+			}
+
+			GUILayout.Space(5);
+			GUILayout.Label("Replay:");
+			Controls.FeatureToggle(ModuleManager.replayRecorder, "Replay panel (trails of where players went)");
+			GUILayout.Label($"  Last {ModuleManager.replayRecorder.Seconds}s, panel {ModuleManager.replayRecorder.PanelSize}px");
+			ModuleManager.replayRecorder.Seconds = Mathf.RoundToInt(GUILayout.HorizontalSlider(ModuleManager.replayRecorder.Seconds, 5, 30));
+			ModuleManager.replayRecorder.PanelSize = Mathf.RoundToInt(GUILayout.HorizontalSlider(ModuleManager.replayRecorder.PanelSize, 140, 380));
+			ModuleManager.replayRecorder.ClearAfterMeeting = GUILayout.Toggle(ModuleManager.replayRecorder.ClearAfterMeeting, "  Clear after meetings");
+			ModuleManager.replayRecorder.HideDuringMeetings = GUILayout.Toggle(ModuleManager.replayRecorder.HideDuringMeetings, "  Hide during meetings");
+			ModuleManager.replayRecorder.ShowGhosts = GUILayout.Toggle(ModuleManager.replayRecorder.ShowGhosts, "  Track dead players");
+			ModuleManager.replayRecorder.UseRoleColor = GUILayout.Toggle(ModuleManager.replayRecorder.UseRoleColor, "  Red trails for impostors");
+			if(GUILayout.Button("Clear replay")) ModuleManager.replayRecorder.Clear();
+
+			GUILayout.Space(5);
 			GUILayout.Label("HUD:");
 			Controls.FeatureToggle(ModuleManager.showFps, "Show FPS");
 			Controls.FeatureToggle(ModuleManager.showPing, "Show Ping");

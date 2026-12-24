@@ -2,6 +2,7 @@
 using AmongUs.GameOptions;
 using HydraMenu.assets;
 using HydraMenu.modules;
+using HydraMenu.modules.self;
 using HydraMenu.network;
 using InnerNet;
 using System;
@@ -166,6 +167,35 @@ namespace HydraMenu.ui.sections
 			}
 
 			Controls.PlayerSpecificToggle("Whisper", ModuleManager.whisper, target);
+
+			// Cosmetics: take the selected player's look, or keep it as an outfit preset
+			GUILayout.BeginHorizontal();
+
+			if(GUILayout.Button("Copy Cosmetics"))
+			{
+				if(OutfitPresets.CopyFrom(target))
+				{
+					Hydra.notifications.Send("Cosmetics", $"Copied the look of {StreamerMode.Name(target)}.");
+				}
+				else
+				{
+					Hydra.notifications.Send("Cosmetics", "Could not copy that look.");
+				}
+			}
+
+			if(GUILayout.Button("Save as Outfit"))
+			{
+				if(OutfitPresets.SaveFrom(target))
+				{
+					Hydra.notifications.Send("Cosmetics", $"Saved the look of {StreamerMode.Name(target)} to the outfit presets.");
+				}
+				else
+				{
+					Hydra.notifications.Send("Cosmetics", "Could not save that look.");
+				}
+			}
+
+			GUILayout.EndHorizontal();
 
 			// Mimic: replay the selected player's movement after a short delay
 			GUILayout.BeginHorizontal();

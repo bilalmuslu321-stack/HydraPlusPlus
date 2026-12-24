@@ -155,6 +155,50 @@ namespace HydraMenu.modules.self
 			return preset;
 		}
 
+		// Snapshot of what another player is wearing (used by "Copy cosmetics" on the Players tab)
+		public static OutfitPreset CaptureFrom(PlayerControl source, string name)
+		{
+			OutfitPreset preset = new OutfitPreset { Name = string.IsNullOrEmpty(name) ? "copy" : name.Trim() };
+
+			try
+			{
+				if(source == null || source.Data == null) return preset;
+
+				NetworkedPlayerInfo.PlayerOutfit outfit = source.CurrentOutfit;
+
+				if(outfit == null) return preset;
+
+				preset.ColorId = outfit.ColorId;
+				preset.HatId = outfit.HatId ?? "";
+				preset.VisorId = outfit.VisorId ?? "";
+				preset.SkinId = outfit.SkinId ?? "";
+				preset.PetId = outfit.PetId ?? "";
+				preset.NamePlateId = outfit.NamePlateId ?? "";
+			}
+			catch(Exception exception)
+			{
+				Hydra.Log?.LogWarning($"[Cosmetics] cannot read the outfit of that player: {exception.Message}");
+			}
+
+			return preset;
+		}
+
+		// Copies a player's current look onto yourself. Only sends RPCs for the local player, so
+		// it stays legal without host rights (the same path the Menu tab presets use).
+		public static bool CopyFrom(PlayerControl source)
+		{
+			if(source == null || source.Data == null) return false;
+
+			return Apply(CaptureFrom(source, "copy"), PlayerControl.LocalPlayer);
+		}
+
+		public static bool SaveFrom(PlayerControl source)
+		{
+			if(source == null || source.Data == null) return false;
+
+			return Save(CaptureFrom(source, "copy-" + (source.PlayerId + 1)));
+		}
+
 		public static bool Save(OutfitPreset preset)
 		{
 			if(preset == null) return false;

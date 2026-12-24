@@ -198,7 +198,9 @@ namespace HydraMenu.modules
 		public static GaProtectCooldownEsp gaProtectCooldownEsp = new GaProtectCooldownEsp();
 		public static KillCooldownEsp killCooldownEsp = new KillCooldownEsp();
 		public static NameTagColors nameTagColors = new NameTagColors();
+		public static BoxEsp boxEsp = new BoxEsp();
 		public static PlayerRadar playerRadar = new PlayerRadar();
+		public static ReplayRecorder replayRecorder = new ReplayRecorder();
 		public static PlayerTracers playerTracers = new PlayerTracers();
 		public static RevealVotes revealVotes = new RevealVotes();
 		public static SchizoColors schizoColors = new SchizoColors();
@@ -401,7 +403,9 @@ namespace HydraMenu.modules
 				gaProtectCooldownEsp,
 				killCooldownEsp,
 				nameTagColors,
+				boxEsp,
 				playerRadar,
+				replayRecorder,
 				playerTracers,
 				revealVotes,
 				schizoColors,
