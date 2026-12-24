@@ -21,6 +21,12 @@ On success, copy `src/bin/Release/net6.0/HydraMenu.dll` into `BepInEx/plugins` o
 
 **Verification status:** not compiled in the environment this copy was produced in (no .NET SDK there, NuGet feeds unreachable). Not tested in any game version (no Among Us install); compatibility and in-game behaviour are unknown. Run the build above first, then note your exact game version and check ESP in a private lobby across meetings, deaths, disconnects, camera and resolution changes. If something breaks, re-evaluate with the BepInEx log and the exact game version.
 
+## Newest update: Box ESP drew one box and stopped
+
+- **Root cause:** the per-player colour lookup used `player.Data.Color`, which reads `DefaultOutfit`. A player who has not sent an outfit yet (joining, mid-load, a disconnected row that is still in the list) has a null `DefaultOutfit`, so the property throws. The loop was wrapped in a single `try`, so the exception escaped after the first player was drawn, the `catch` swallowed it, and the remaining players never got a box - "only one player has a box".
+- **Fix:** new `ui/EspColors.cs` resolves the body colour from `Data.DefaultOutfit.ColorId` + `Palette.PlayerColors` with bounds and null checks and falls back to white, plus `IsImpostor`/`IsDead` helpers that cannot throw. Every player is now drawn inside **its own** `try/catch` in `BoxEsp`, `PlayerRadar` and `ReplayRecorder` (sampling and drawing), so one bad player can only lose its own box/dot/trail instead of everyone else's.
+- Version `2.10.0.0`, build line `HydraPlusPlus 2.10`.
+
 ## Newest update: radar teleport used the wrong axis, Box ESP used a guessed width
 
 Both were reported from an in-game screenshot where the overlay itself was working (`OVERLAY OK 3724 frames drawn`), so the remaining problems were in the maths, not in the drawing:
