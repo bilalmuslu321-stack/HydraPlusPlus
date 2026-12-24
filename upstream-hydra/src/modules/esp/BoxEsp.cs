@@ -23,7 +23,9 @@ namespace HydraMenu.modules.esp
 		public bool ShowName { get; set; } = true;
 		public bool UseRoleColor { get; set; } = true;
 
-		private const float BodyHeight = 0.9f;
+		// Crewmate body box in world units: 0.88 tall (feet to hat), 0.66 wide
+		private const float BodyHeight = 0.88f;
+		private const float HalfWidth = 0.33f;
 
 		// Reused between frames: a GUIStyle per player per frame is a lot of garbage
 		private GUIStyle labelStyle;
@@ -49,24 +51,32 @@ namespace HydraMenu.modules.esp
 					if(player == null || player == local || player.Data == null || player.Data.Disconnected) continue;
 					if(player.Data.IsDead && !ShowDead) continue;
 
+					// Project both opposite corners of the body rectangle instead of guessing the
+					// width from the screen height. That is what was wrong before: the guessed
+					// width drifted with zoom and off-centre players, so the box did not sit on the
+					// body (the "box esp bozuk" report). Corner projection is exact for an
+					// orthographic camera and stays correct when zoomed.
 					Vector3 feet = player.transform.position;
-					Vector3 head = feet + new Vector3(0f, BodyHeight, 0f);
 
-					Vector3 feetScreen = camera.WorldToScreenPoint(feet);
-					Vector3 headScreen = camera.WorldToScreenPoint(head);
+					Vector3 lowCorner = camera.WorldToScreenPoint(feet + new Vector3(-HalfWidth, -0.05f, 0f));
+					Vector3 highCorner = camera.WorldToScreenPoint(feet + new Vector3(HalfWidth, BodyHeight, 0f));
 
-					if(!Finite(feetScreen) || !Finite(headScreen)) continue;
-					if(feetScreen.z <= 0f || headScreen.z <= 0f) continue;
+					if(!Finite(lowCorner) || !Finite(highCorner)) continue;
+					if(lowCorner.z <= 0f || highCorner.z <= 0f) continue;
 
-					float top = Screen.height - headScreen.y;
-					float bottom = Screen.height - feetScreen.y;
+					float left = Mathf.Min(lowCorner.x, highCorner.x);
+					float right = Mathf.Max(lowCorner.x, highCorner.x);
+					float top = Screen.height - Mathf.Max(lowCorner.y, highCorner.y);
+					float bottom = Screen.height - Mathf.Min(lowCorner.y, highCorner.y);
 
-					float height = Mathf.Abs(bottom - top);
-					if(height < 8f) height = 18f;
-					if(height > Screen.height) continue;
+					float width = right - left;
+					float height = bottom - top;
 
-					float width = height * 0.62f;
-					Rect box = new Rect(headScreen.x - width * 0.5f, top, width, height);
+					// Too small to be a real body on screen (far away / behind geometry): skip it
+					if(width < 5f || height < 8f) continue;
+					if(height > Screen.height * 0.9f) continue;
+
+					Rect box = new Rect(left - 2f, top - 2f, width + 4f, height + 4f);
 
 					if(!OnScreen(box)) continue;
 
@@ -74,7 +84,7 @@ namespace HydraMenu.modules.esp
 
 					OverlayDraw.Outline(box, color, Thickness);
 
-					if(ShowName && width >= 24f)
+					if(ShowName && width >= 18f)
 					{
 						GUI.Label(new Rect(box.x - 40f, box.y - 18f, box.width + 80f, 16f), StreamerMode.Name(player), Label(color));
 					}

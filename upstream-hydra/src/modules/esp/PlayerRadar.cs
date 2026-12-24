@@ -1,5 +1,6 @@
 using HydraMenu.features;
 using HydraMenu.ui;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace HydraMenu.modules.esp
@@ -95,16 +96,53 @@ namespace HydraMenu.modules.esp
 				if(radius <= 1f) return;
 
 				Vector2 center = new Vector2(panel.x + size * 0.5f, panel.y + size * 0.5f);
+
+				// Mouse offset inside the panel, in panel radii (-1..1). IMGUI Y grows downwards.
 				Vector2 direction = (mouse - center) / radius;
-				if(direction.magnitude > 1f) direction = direction.normalized;
+				if(direction.magnitude > 1f) direction = direction.magnitude > 0f ? direction.normalized : Vector2.zero;
 
-				Vector2 worldOffset = direction * Mathf.Max(5f, Range);
+				// Dot mapping in RenderEsp is  dot = center + (worldDelta / range) * radius
+				// with the Y axis flipped (world Y up, screen Y down). Inverting it means the
+				// screen Y offset has to be negated again here - without the minus, every click
+				// landed mirrored around the local player, which is the "it goes somewhere random"
+				// bug this fixes.
+				float range = Mathf.Max(5f, Range);
+				Vector2 worldDelta = new Vector2(direction.x, -direction.y) * range;
+
 				Vector3 localPosition = PlayerControl.LocalPlayer.transform.position;
+				Vector2 target = new Vector2(localPosition.x + worldDelta.x, localPosition.y + worldDelta.y);
 
-				// Screen Y grows downwards, world Y grows upwards
-				Teleporter.TeleportTo(new Vector3(localPosition.x + worldOffset.x, localPosition.y + worldOffset.y, localPosition.z));
+				// Landing inside a wall teleports you into geometry the game then pushes you out of.
+				// Snap to a known room/vent position when one is close enough to the click.
+				Vector2 snapped = NearestTeleportLocation(target, 3f);
+				Teleporter.TeleportTo(new Vector3(snapped.x, snapped.y, localPosition.z));
 			}
 			catch { }
+		}
+
+		// Nearest premade teleport position within `maxDistance`, or the point itself
+		private static Vector2 NearestTeleportLocation(Vector2 point, float maxDistance)
+		{
+			try
+			{
+				Vector2 best = point;
+				float bestDistance = maxDistance;
+
+				foreach(KeyValuePair<string, Vector2> location in Teleporter.GetTeleportLocations())
+				{
+					float distance = Vector2.Distance(location.Value, point);
+					if(distance >= bestDistance) continue;
+
+					bestDistance = distance;
+					best = location.Value;
+				}
+
+				return best;
+			}
+			catch
+			{
+				return point;
+			}
 		}
 
 		public void RenderEsp()
@@ -154,7 +192,16 @@ namespace HydraMenu.modules.esp
 				float range = Mathf.Max(5f, Range);
 				Vector2 localPos = new Vector2(local.transform.position.x, local.transform.position.y);
 
-				DrawDot(center, Color.white, ".");
+				// Crosshair under the dots so the centre of the panel is readable at a glance
+				OverlayDraw.Fill(new Rect(center.x - 4f, center.y - 1f, 8f, 2f), new Color(1f, 1f, 1f, 0.35f));
+				OverlayDraw.Fill(new Rect(center.x - 1f, center.y - 4f, 2f, 8f), new Color(1f, 1f, 1f, 0.35f));
+
+				// Range footer: tells the user what the panel edge means before they right-click
+				titleStyle.alignment = TextAnchor.LowerCenter;
+				GUI.Label(new Rect(panel.x, panel.y + panel.height - 16f, size, 14f), $"range {range:F0}u", titleStyle);
+				titleStyle.alignment = TextAnchor.UpperCenter;
+
+				DrawDot(center, Color.white, "●");
 
 				int count = Mathf.Min(PlayerControl.AllPlayerControls.Count, 64);
 
