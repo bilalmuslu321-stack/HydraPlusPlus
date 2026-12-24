@@ -147,7 +147,7 @@ namespace HydraMenu.modules.esp
 					OverlayDraw.Fill(panel, new Color(0.05f, 0.05f, 0.08f, 0.35f));
 				}
 
-				GUI.Label(new Rect(panel.x, panel.y + 2f, size, 16f), Utilities.GetCurrentMap(), titleStyle);
+				GUI.Label(new Rect(panel.x, panel.y + 2f, size, 16f), $"{Utilities.GetCurrentMap()}", titleStyle);
 
 				Vector2 center = new Vector2(panel.x + size * 0.5f, panel.y + size * 0.5f);
 				float radius = size * 0.5f - 8f;
