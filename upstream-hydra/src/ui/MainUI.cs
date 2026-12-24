@@ -1,6 +1,7 @@
 using HydraMenu.music;
 using HydraMenu.ui.sections;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace HydraMenu.ui
@@ -50,7 +51,7 @@ namespace HydraMenu.ui
 		}
 
 		// UI Section Pane
-		private readonly Section[] sections = { new GeneralSection(), new MusicSection(), new SelfSection(), new TrollSection(), new SabotageSection(), new HostSection(), new RolesSection(), new PlayersSection(), new MovementSection(), new VisualSection(), new ProtectionsSection(), new AnticheatSection(), new SpooferSection(), new EspSection(), new ChatSection(), new LoggingSection(), new MenuSection(), new SecretSection() };
+		private readonly Section[] sections = { new GeneralSection(), new MusicSection(), new SelfSection(), new TrollSection(), new SabotageSection(), new HostSection(), new RolesSection(), new PlayersSection(), new MovementSection(), new VisualSection(), new ProtectionsSection(), new AnticheatSection(), new SpooferSection(), new EspSection(), new ChatSection(), new LoggingSection(), new KeysSection(), new MenuSection(), new SecretSection() };
 		public byte activeTab = 0;
 
 		// Running slot of the next visible tab, so hidden tabs never leave a gap and the list
@@ -86,6 +87,10 @@ namespace HydraMenu.ui
 
 		public void Update()
 		{
+			// Bindings and the console run on their own key polling, so they keep working while
+			// the menu is closed and while no GUI event is being pumped
+			Keybinds.Update();
+
 			Event currentEvent = Event.current;
 			if(currentEvent == null) return;
 
@@ -165,6 +170,9 @@ namespace HydraMenu.ui
 			// Music tab, only the now-playing line is drawn here.
 			MusicPlayer.Tick();
 			MusicPlayer.RenderHud();
+
+			// Console sits on top of everything and works with the menu closed
+			ConsolePanel.Render();
 
 			if(!visible) return;
 
@@ -378,6 +386,14 @@ namespace HydraMenu.ui
 			public float UiScale { get; set; }
 			public bool DisableNotifications { get; set; }
 			public bool SecretUnlocked { get; set; }
+
+			// 2.7.0 additions: keybinds, accent theme, toast layout
+			public Dictionary<string, int> Bindings { get; set; }
+			public int ThemeMode { get; set; }
+			public int ThemeSecondary { get; set; }
+			public float ThemeSpeed { get; set; }
+			public int ToastAlignment { get; set; }
+			public int MaxToasts { get; set; }
 		}
 
 		public MainUIConfig GetConfigData()
@@ -390,7 +406,13 @@ namespace HydraMenu.ui
 				MenuOpacity = Styles.menuOpacity,
 				UiScale = scale,
 				DisableNotifications = Hydra.notifications.DisableNotifications,
-				SecretUnlocked = secretUnlocked
+				SecretUnlocked = secretUnlocked,
+				Bindings = Keybinds.Save(),
+				ThemeMode = (int)Themes.Current,
+				ThemeSecondary = (int)Themes.Secondary,
+				ThemeSpeed = Themes.Speed,
+				ToastAlignment = (int)NotificationManager.Alignment,
+				MaxToasts = NotificationManager.MaxOnScreen
 			};
 		}
 
@@ -409,6 +431,13 @@ namespace HydraMenu.ui
 			scale = Mathf.Clamp(configData.UiScale, 0.5f, 2.0f);
 			Hydra.notifications.DisableNotifications = configData.DisableNotifications;
 			secretUnlocked = configData.SecretUnlocked;
+
+			Themes.Current = (Themes.Mode)Math.Clamp(configData.ThemeMode, 0, 2);
+			Themes.Secondary = (Styles.UIColors)Math.Clamp(configData.ThemeSecondary, 0, Styles.ColorValues.Count - 1);
+			Themes.Speed = Mathf.Clamp(configData.ThemeSpeed > 0f ? configData.ThemeSpeed : 0.25f, 0.05f, 1f);
+			NotificationManager.Alignment = (ToastAlignment)Math.Clamp(configData.ToastAlignment, 0, 3);
+			NotificationManager.MaxOnScreen = Mathf.Clamp(configData.MaxToasts, 0, 12);
+			Keybinds.Load(configData.Bindings);
 		}
 	}
 }

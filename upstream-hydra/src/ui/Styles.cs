@@ -32,6 +32,32 @@ namespace HydraMenu.ui
 
 		private static readonly Dictionary<string, Texture2D> CachedTextures = new Dictionary<string, Texture2D>();
 
+		// Single texture used for every "active" element. Rebuilt in place when the theme colour
+		// changes, so gradient/RGB themes cost one SetPixel+Apply per changed frame instead of a
+		// new Texture2D (which would leak one texture per frame).
+		private static Texture2D accentTexture;
+		private static Color accentColor = new Color(-1f, -1f, -1f, -1f);
+
+		public static Texture2D AccentTexture()
+		{
+			Color color = Themes.Accent;
+
+			if(accentTexture == null)
+			{
+				accentTexture = new Texture2D(1, 1);
+				accentColor = new Color(-1f, -1f, -1f, -1f);
+			}
+
+			if(accentColor.r != color.r || accentColor.g != color.g || accentColor.b != color.b || accentColor.a != color.a)
+			{
+				accentColor = color;
+				accentTexture.SetPixel(0, 0, color);
+				accentTexture.Apply();
+			}
+
+			return accentTexture;
+		}
+
 		public static GUIStyle MainBox
 		{
 			get
@@ -75,8 +101,7 @@ namespace HydraMenu.ui
 			{
 				GUIStyle style = new GUIStyle();
 
-				Texture2D background = CreateColoredTexture("SectionBoxActive", ColorValues[primaryColor]);
-				style.normal.background = background;
+				style.normal.background = AccentTexture();
 
 				style.normal.textColor = ColorValues[UIColors.White];
 				style.alignment = TextAnchor.MiddleLeft;
@@ -111,8 +136,7 @@ namespace HydraMenu.ui
 			{
 				GUIStyle style = new GUIStyle();
 
-				Texture2D background = CreateColoredTexture("SectionBoxActive", ColorValues[primaryColor]);
-				style.normal.background = background;
+				style.normal.background = AccentTexture();
 
 				style.normal.textColor = ColorValues[UIColors.White];
 				style.alignment = TextAnchor.MiddleLeft;
