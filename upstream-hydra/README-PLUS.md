@@ -21,6 +21,15 @@ On success, copy `src/bin/Release/net6.0/HydraMenu.dll` into `BepInEx/plugins` o
 
 **Verification status:** not compiled in the environment this copy was produced in (no .NET SDK there, NuGet feeds unreachable). Not tested in any game version (no Among Us install); compatibility and in-game behaviour are unknown. Run the build above first, then note your exact game version and check ESP in a private lobby across meetings, deaths, disconnects, camera and resolution changes. If something breaks, re-evaluate with the BepInEx log and the exact game version.
 
+## Newest update: radar teleport used the wrong axis, Box ESP used a guessed width
+
+Both were reported from an in-game screenshot where the overlay itself was working (`OVERLAY OK 3724 frames drawn`), so the remaining problems were in the maths, not in the drawing:
+
+- **Radar right-click teleported mirrored.** The dots are drawn with `screenY = center.y - (worldY - localY) / range * radius`, i.e. world Y grows up while IMGUI Y grows down. The click handler converted the mouse offset back with `worldDelta = direction * range` and never flipped Y again, so every click landed on the **opposite side of the local player**. It now uses `worldDelta = (direction.x, -direction.y) * range`, which is exactly the inverse of the dot mapping. The target is also snapped to the nearest premade room/vent position when one is within 3 units, because dropping into wall geometry makes the game push the body out and looks like "it teleported somewhere random" as well.
+- **Box ESP guessed the box width.** The old code projected only the feet and the head and then used `width = height * 0.62`, so the rectangle drifted off the body as soon as the player was off-centre or the camera was zoomed (`box esp bozuk`). It now projects **both opposite corners** of the body rectangle (`x ± 0.33`, `y - 0.05 .. 0.88`) and takes min/max of the four projected coordinates, which is exact for the game's orthographic camera. Boxes smaller than 5x8 px or taller than 90% of the screen are skipped instead of being clamped to a fake size, and the name is only drawn when the box is at least 18 px wide.
+- **Radar polish:** a faint crosshair marks the panel centre, the bottom edge now says `range Nu` so the scale is readable before clicking, and the local player is a solid dot instead of a tiny one.
+- Menu title bumped to `HydraPlusPlus 1.7 by bilo baba`, plugin `2.9.0.0`, build line `HydraPlusPlus 2.9`.
+
 ## Newest update: overlay reliability (Box ESP / Radar / Replay actually draw)
 
 The three overlay features were reported as "nothing on screen". Two concrete causes were found and fixed, both by comparing with how MalumMenu/Hydralum draw their HUD overlays:
