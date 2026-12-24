@@ -92,7 +92,7 @@ Four new tabs were added: **ESP**, **Chat**, **Logging**, **Anti-Bot**. The rema
 
 ## Menu customization
 
-- **Header:** the window title now reads `HydraPlusPlus 1.3 by bilo baba` instead of the assembly name/version.
+- **Header:** the window title now reads `HydraPlusPlus 1.4 by bilo baba` instead of the assembly name/version.
 - **General tab:** the long welcome paragraph was replaced with the project Discord invite (`https://discord.gg/S4CtykDc2`, clickable plus a "Copy Link" button), a `hydra menu plus cool` tagline, and a credit line linking the original Hydra by MrDiamond64 (`https://github.com/MrDiamond64/Hydra`).
 - **Ten UI languages:** English, Türkçe, Deutsch, Español, Français, Italiano, Português, Русский, Polski, 日本語. The selector lives on the Menu tab and translates every tab name plus the menu labels (language, notifications, apply, eject, save, load, new config, open config folder, primary colour, opacity, UI scale). English is the source language; missing keys fall back to English, and the choice is stored in the config.
 - **Secret tab:** a hidden joke tab (`Sussy`) that does nothing but fire notifications — "sussy baka text", "have fun with cybrleek", "leak GTA 7", "hydra menu plus cool", a fake sus detector, a random compliment and an optional "sussy mode" that pops a joke notification every 3 s.
