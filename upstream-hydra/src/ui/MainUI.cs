@@ -99,6 +99,11 @@ namespace HydraMenu.ui
 			if(currentEvent.type == EventType.KeyDown && currentEvent.keyCode == menuKey)
 			{
 				visible = !visible;
+
+				// Closing the menu has to drop the text box focus. TextInput.IsTyping then stays
+				// true forever and every keybind (panic included) silently stops firing until a
+				// field is clicked again and left with Enter/Escape.
+				if(!visible) TextInput.ClearFocus();
 			}
 
 			// Joke notifications keep running even while the menu is closed
@@ -175,6 +180,10 @@ namespace HydraMenu.ui
 			ConsolePanel.Render();
 
 			if(!visible) return;
+
+			// A UI scale change or a resolution change can push the window out of reach;
+			// the title bar is kept on screen so it can always be dragged back
+			ClampWindow();
 
 			GUI.skin.label.fontSize = (int)(13 * scale);
 
@@ -321,12 +330,25 @@ namespace HydraMenu.ui
 
 					windowPosition.x = mousePos.x - mouseDelta.x;
 					windowPosition.y = mousePos.y - mouseDelta.y;
+					ClampWindow();
 					break;
 
 				case EventType.MouseUp:
 					isDragging = false;
 					break;
 			}
+		}
+
+		// Keeps at least 100px of the window horizontally on screen and the whole title bar
+		// vertically, so the menu can never be dragged to a place where it cannot be grabbed
+		public static void ClampWindow()
+		{
+			if(Screen.width <= 0 || Screen.height <= 0) return;
+
+			float margin = 100f;
+
+			windowPosition.x = Mathf.Clamp(windowPosition.x, margin - WindowSize.x, Mathf.Max(margin - WindowSize.x, Screen.width - margin));
+			windowPosition.y = Mathf.Clamp(windowPosition.y, 0f, Mathf.Max(0f, Screen.height - HeaderSize.y));
 		}
 
 		private bool IsInBox(Vector2 mousePos)
@@ -371,6 +393,10 @@ namespace HydraMenu.ui
 			{
 				if(sections[i] == null || sections[i].name != tabName) continue;
 				if(sections[i].Hidden) return;
+
+				// The search box lives inside the Menu tab, so it keeps the keyboard until it is
+				// closed: leaving the tab with a focused field blocked every keybind
+				TextInput.ClearFocus();
 
 				activeTab = (byte)i;
 				return;

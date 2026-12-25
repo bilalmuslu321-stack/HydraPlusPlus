@@ -1,4 +1,5 @@
 ﻿using HydraMenu.features;
+using HydraMenu.ui;
 using InnerNet;
 using System.Collections.Generic;
 using UnityEngine;
@@ -8,6 +9,10 @@ namespace HydraMenu.modules.esp
 	// Player Tracers, ported from Hydralum (MalumMenu TracersHandler): draws a line from the
 	// local player to every other player (and optionally to unreported dead bodies). Colour
 	// modes: team (default), per-player body colour, or distance-based (red close, green far).
+	//
+	// Every player and every body is handled inside its own try/catch: one player without an
+	// outfit (null DefaultOutfit, disconnected mid-load) used to throw inside the colour lookup
+	// and kill the whole loop, so only the first tracer was ever drawn.
 	internal class PlayerTracers : Module, IUpdatableFeature
 	{
 		public PlayerTracers() : base("PlayerTracers") { }
@@ -29,6 +34,14 @@ namespace HydraMenu.modules.esp
 		private float playerTracersOffSince = -1f;
 		private float bodiesOffSince = -1f;
 
+		// Turning the module off used to leave the last LineRenderer state on screen, because
+		// OnUpdate stops running the moment Enabled goes false. The lines stayed frozen in world
+		// space until the round ended.
+		protected override void OnDisable()
+		{
+			ClearTracers();
+		}
+
 		public void OnUpdate()
 		{
 			try
@@ -39,32 +52,46 @@ namespace HydraMenu.modules.esp
 				bool anyPlayerOption = Crew || Impostors || Ghosts;
 				if(anyPlayerOption) playerTracersOffSince = -1f;
 				else if(playerTracersOffSince < 0f) playerTracersOffSince = Time.unscaledTime;
-				else if(Time.unscaledTime - playerTracersOffSince > 1f) return;
 
+				// One grace second after the last player option is turned off the loop still runs
+				// so every line gets a "clear" colour pass. It must not skip the dead body block
+				// below: with "Bodies" as the only enabled option the old early return made body
+				// tracers disappear after one second.
+				bool drawPlayers = anyPlayerOption || Time.unscaledTime - playerTracersOffSince <= 1f;
 				bool inLobby = IsInLobby();
 
-				foreach(PlayerControl player in PlayerControl.AllPlayerControls)
+				if(drawPlayers)
 				{
-					if(player == null || player == local || player.Data == null || player.Data.Role == null) continue;
-
-					Color color = Color.clear; // invisible by default; keeps existing lines cleared
-
-					if(!(HideInLobby && inLobby))
+					foreach(PlayerControl player in PlayerControl.AllPlayerControls)
 					{
-						if(!player.Data.IsDead)
+						try
 						{
-							if((Crew && !player.Data.Role.IsImpostor) || (Impostors && player.Data.Role.IsImpostor))
-							{
-								color = ResolveColor(player.transform.position, player, false);
-							}
-						}
-						else if(Ghosts)
-						{
-							color = ResolveColor(player.transform.position, player, true);
-						}
-					}
+							if(player == null || player == local || player.Data == null) continue;
+							if(player.gameObject == null) continue;
 
-					DrawTracer(player.gameObject, local.gameObject, color);
+							Color color = Color.clear; // invisible by default; keeps existing lines cleared
+
+							if(!(HideInLobby && inLobby))
+							{
+								if(!EspColors.IsDead(player))
+								{
+									bool impostor = EspColors.IsImpostor(player);
+
+									if((Crew && !impostor) || (Impostors && impostor))
+									{
+										color = ResolveColor(player.transform.position, player, false);
+									}
+								}
+								else if(Ghosts)
+								{
+									color = ResolveColor(player.transform.position, player, true);
+								}
+							}
+
+							DrawTracer(player.gameObject, local.gameObject, color);
+						}
+						catch { }
+					}
 				}
 
 				// Dead body tracers
@@ -79,16 +106,22 @@ namespace HydraMenu.modules.esp
 						GameObject[] bodyObjects = GameObject.FindGameObjectsWithTag("DeadBody");
 						foreach(GameObject bodyObject in bodyObjects)
 						{
-							DeadBody deadBody = bodyObject.GetComponent<DeadBody>();
-							if(deadBody == null) continue;
-
-							Color color = Color.clear;
-							if(Bodies && !(HideInLobby && inLobby))
+							try
 							{
-								color = ResolveColor(deadBody.transform.position, null, false, deadBody.ParentId);
-							}
+								if(bodyObject == null) continue;
 
-							DrawTracer(deadBody.gameObject, local.gameObject, color);
+								DeadBody deadBody = bodyObject.GetComponent<DeadBody>();
+								if(deadBody == null) continue;
+
+								Color color = Color.clear;
+								if(Bodies && !(HideInLobby && inLobby))
+								{
+									color = ResolveColor(deadBody.transform.position, null, false, deadBody.ParentId);
+								}
+
+								DrawTracer(bodyObject, local.gameObject, color);
+							}
+							catch { }
 						}
 					}
 				}
@@ -101,18 +134,19 @@ namespace HydraMenu.modules.esp
 			if(DistanceBased) return GetDistanceBasedColor(targetPosition);
 			if(ColorBased)
 			{
-				if(player != null && player.Data != null) return player.Data.Color;
+				// EspColors.Body never throws (a player without DefaultOutfit falls back to white)
+				if(player != null) return EspColors.Body(player);
 				if(bodyParentId != 255 && GameData.Instance != null)
 				{
 					NetworkedPlayerInfo info = GameData.Instance.GetPlayerById(bodyParentId);
-					if(info != null) return info.Color;
+					if(info != null) return EspColors.Body(info);
 				}
 				return Color.yellow;
 			}
 
 			if(player == null) return Color.yellow; // dead body tracer (yellow)
 			if(ghost) return Palette.White; // ghost tracer (white)
-			return player.Data.Role.TeamColor;
+			return EspColors.TeamColor(player);
 		}
 
 		// Closer distances are red, medium yellow, farther green (2..20 world units)
@@ -143,6 +177,8 @@ namespace HydraMenu.modules.esp
 		// re-enable just recolours it.
 		private static void DrawTracer(GameObject sourceObject, GameObject targetObject, Color color)
 		{
+			if(sourceObject == null || targetObject == null) return;
+
 			LineRenderer lineRenderer = sourceObject.GetComponent<LineRenderer>();
 
 			if(lineRenderer == null)
@@ -162,6 +198,50 @@ namespace HydraMenu.modules.esp
 
 			lineRenderer.SetPosition(0, sourceObject.transform.position);
 			lineRenderer.SetPosition(1, targetObject.transform.position);
+		}
+
+		// Removes every tracer this module added (players and dead bodies)
+		private static void ClearTracers()
+		{
+			try
+			{
+				if(PlayerControl.AllPlayerControls != null)
+				{
+					foreach(PlayerControl player in PlayerControl.AllPlayerControls)
+					{
+						if(player == null || player.gameObject == null) continue;
+
+						RemoveTracer(player.gameObject);
+					}
+				}
+			}
+			catch { }
+
+			try
+			{
+				foreach(GameObject bodyObject in GameObject.FindGameObjectsWithTag("DeadBody"))
+				{
+					if(bodyObject == null) continue;
+
+					RemoveTracer(bodyObject);
+				}
+			}
+			catch { }
+		}
+
+		private static void RemoveTracer(GameObject target)
+		{
+			try
+			{
+				LineRenderer lineRenderer = target.GetComponent<LineRenderer>();
+				if(lineRenderer == null) return;
+
+				lineRenderer.positionCount = 0;
+				lineRenderer.enabled = false;
+
+				UnityEngine.Object.Destroy(lineRenderer);
+			}
+			catch { }
 		}
 	}
 }

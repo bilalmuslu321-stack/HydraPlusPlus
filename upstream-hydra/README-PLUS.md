@@ -21,6 +21,18 @@ On success, copy `src/bin/Release/net6.0/HydraMenu.dll` into `BepInEx/plugins` o
 
 **Verification status:** not compiled in the environment this copy was produced in (no .NET SDK there, NuGet feeds unreachable). Not tested in any game version (no Among Us install); compatibility and in-game behaviour are unknown. Run the build above first, then note your exact game version and check ESP in a private lobby across meetings, deaths, disconnects, camera and resolution changes. If something breaks, re-evaluate with the BepInEx log and the exact game version.
 
+## Newest update: menu shows 1.7 again + five real bugs
+
+- **Menu version:** the window header has always said `HydraPlusPlus 1.7 by bilo baba`, but the Menu tab printed the plugin version instead (`2.10`), which made it look like the wrong build. The tab now reads `HydraPlusPlus 1.7 · N modules · K keybind(s) · build 2.11`, so the 1.7 title is back and the build tag still tells you a freshly compiled DLL is loaded.
+- **Keybinds died after typing:** closing the menu (or switching tabs / using the bound toggle) never released the text box focus, so `TextInput.IsTyping` stayed true forever and the whole keybind system - panic included - silently stopped firing. Hiding the menu, switching tabs and the "show / hide menu" binding now clear the focus.
+- **Lost window:** the menu could be dragged completely off screen and was unrecoverable without restarting the game. The position is now clamped so at least 100 px of width and the full title bar always stay on screen, including after a UI scale or resolution change.
+- **Player Tracers - same "one player only" bug as Box ESP:** the colour lookup used `player.Data.Color`, which throws for a player with a null `DefaultOutfit` and aborted the whole tracer loop. It now uses `EspColors`, every player/body has its own `try/catch`, and the tracers are removed when the module is turned off (the lines used to stay frozen on screen).
+- **Player Tracers - "Bodies only":** with Crew/Impostors/Ghosts all off the update returned early after one second, which also skipped the dead body block, so body tracers vanished. Fixed.
+- **Vision Range ESP:** reads `EspColors.IsDead` now, so one half-loaded player can no longer stop every circle.
+- **Colour slider off by one:** the players/host colour pickers allowed the value `Palette.ColorNames.Length` (colour id 18, "Fortegreen"), an index `Palette.PlayerColors` does not contain. The slider is clamped to the last real colour.
+- **Vent slider:** it compared the vent id against the vent count, so on any map whose ids are not exactly `0..N-1` the selection could jump to a vent that does not exist. It now slides over the sorted key index.
+- **Notifications:** only the toasts that fit on screen were aged, so with "Max on screen" set the hidden ones stayed in the list at full lifetime and popped up later. Every toast ages now, and the progress bar is a passive bar instead of an interactive slider that could be dragged with the mouse.
+
 ## Newest update: Box ESP drew one box and stopped
 
 - **Root cause:** the per-player colour lookup used `player.Data.Color`, which reads `DefaultOutfit`. A player who has not sent an outfit yet (joining, mid-load, a disconnected row that is still in the list) has a null `DefaultOutfit`, so the property throws. The loop was wrapped in a single `try`, so the exception escaped after the first player was drawn, the `catch` swallowed it, and the remaining players never got a box - "only one player has a box".

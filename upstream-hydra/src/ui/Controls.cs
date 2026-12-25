@@ -72,18 +72,32 @@ namespace HydraMenu.ui
 
 		public static PlayerColors HorizontalColorSlider(PlayerColors currentColor)
 		{
-			return (PlayerColors)GUILayout.HorizontalSlider((int)currentColor, 0, Palette.ColorNames.Length);
+			// Upper bound is the last valid index, not the entry count: Palette.ColorNames.Length
+			// used to be the max, which let the slider select color id 18 ("Fortegreen") that
+			// Palette.PlayerColors does not contain
+			int count = Palette.ColorNames != null ? Palette.ColorNames.Length : 18;
+			if(count <= 0) return PlayerColors.Red;
+
+			int index = Mathf.Clamp((int)currentColor, 0, count - 1);
+			int newIndex = Mathf.RoundToInt(GUILayout.HorizontalSlider(index, 0, count - 1));
+
+			return (PlayerColors)Mathf.Clamp(newIndex, 0, count - 1);
 		}
 
 		public static int HorizontalVentSlider(SortedList<int, string> vents, int currentVent)
 		{
-			// Reset current vent if it is out ouf bounds
-			// SortedList::Contains is a O(log n) operation
-			// Since all vent IDs are (currently) contiguous, we can just check the id of the first key and the total number of vents to check if an item exists with O(1) time complexity
-			int firstKey = vents.Keys.First();
-			if(currentVent < firstKey || currentVent >= vents.Count) currentVent = firstKey;
+			if(vents == null || vents.Count == 0) return currentVent;
 
-			return (int)GUILayout.HorizontalSlider(currentVent, firstKey, vents.Count - 1);
+			// Slider over the sorted key index instead of the raw vent id. The old version
+			// compared the id against vents.Count and used vents.Count - 1 as the maximum, which
+			// only works while the ids happen to be 0..N-1; on maps where they are not (or after
+			// a vent was filtered out) the slider could select an id that does not exist.
+			int index = vents.IndexOfKey(currentVent);
+			if(index < 0) index = 0;
+
+			int newIndex = Mathf.RoundToInt(GUILayout.HorizontalSlider(index, 0, vents.Count - 1));
+
+			return vents.Keys[Mathf.Clamp(newIndex, 0, vents.Count - 1)];
 		}
 
 		public static void PlayerSpecificToggle(string label, IPlayerSpecificToggle feature, PlayerControl selectedPlayer)

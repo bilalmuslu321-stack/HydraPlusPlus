@@ -165,7 +165,13 @@ namespace HydraMenu.ui
 			// Global
 			Add("menu", "Show / hide menu", "Global", KeyCode.Insert, null, () =>
 			{
-				if(Hydra.mainUI != null) Hydra.mainUI.visible = !Hydra.mainUI.visible;
+				if(Hydra.mainUI == null) return;
+
+				Hydra.mainUI.visible = !Hydra.mainUI.visible;
+
+				// Hiding the menu must release the keyboard, otherwise TextInput.IsTyping stays
+				// true and every other binding is skipped for the rest of the session
+				if(!Hydra.mainUI.visible) TextInput.ClearFocus();
 			});
 			Add("console", "Console", "Global", KeyCode.F8, null, () => ConsolePanel.Toggle());
 			Add("panic", "Panic mode (everything off)", "Global", KeyCode.End, null, Panic);
