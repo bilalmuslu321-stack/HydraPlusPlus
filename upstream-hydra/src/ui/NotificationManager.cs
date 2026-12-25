@@ -51,9 +51,10 @@ namespace HydraMenu.ui
 
 		public void Update()
 		{
-			int notificationCount = Math.Min(GetMaxNotifications(), notifications.Count);
-
-			for(int i = 0; i < notificationCount; i++)
+			// Every toast ages, not only the ones that fit on screen. The old loop stopped at
+			// GetMaxNotifications(), so when MaxOnScreen was set the hidden ones never counted
+			// down, stayed in the list forever and reappeared later with a full lifetime.
+			for(int i = notifications.Count - 1; i >= 0; i--)
 			{
 				Notification notification = notifications[i];
 				notification.lifetime += Time.deltaTime;
@@ -61,12 +62,6 @@ namespace HydraMenu.ui
 				if(notification.HasExpired)
 				{
 					notifications.RemoveAt(i);
-
-					// Since we removed an element from the notifications list, we have to decrement both the current notification index
-					// and the max notifications to avoid errors from accessing outside the list length
-					i--;
-					notificationCount--;
-					continue;
 				}
 			}
 		}
@@ -96,7 +91,13 @@ namespace HydraMenu.ui
 
 			GUI.Label(new Rect(boxX + BoxContentPadding.x, boxY + BoxHeaderSize.y, BoxContentSize.x, BoxContentSize.y), notification.message);
 
-			GUI.HorizontalSlider(new Rect(boxX, boxY + BoxHeaderSize.y + BoxContentSize.y, BoxSize.x, BoxSize.y), notification.ttl - notification.lifetime, 0, notification.ttl);
+			// Progress bar drawn as two boxes instead of a slider: GUI.HorizontalSlider is an
+			// interactive control, so clicking a toast used to grab the mouse and drag the bar
+			float remaining = notification.ttl > 0f ? Mathf.Clamp01(1f - notification.lifetime / notification.ttl) : 0f;
+			Rect barRect = new Rect(boxX, boxY + BoxHeaderSize.y + BoxContentSize.y, BoxSize.x, BoxSliderSize.y);
+
+			OverlayDraw.Fill(barRect, new Color(1f, 1f, 1f, 0.08f));
+			OverlayDraw.Fill(new Rect(barRect.x, barRect.y, barRect.width * remaining, barRect.height), new Color(1f, 1f, 1f, 0.28f));
 		}
 
 		public int GetMaxNotifications()

@@ -1,4 +1,5 @@
 using HydraMenu.features;
+using HydraMenu.ui;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -52,7 +53,9 @@ namespace HydraMenu.modules.esp
 			HashSet<byte> seen = new HashSet<byte>();
 			foreach(PlayerControl player in PlayerControl.AllPlayerControls)
 			{
-				if(player == null || player.Data == null || player.Data.IsDead || player.Data.Disconnected) continue;
+				// EspColors.IsDead does not throw for a player with a null DefaultOutfit; reading
+				// player.Data.IsDead directly aborted this loop and hid every other circle
+				if(player == null || player.Data == null || EspColors.IsDead(player) || player.Data.Disconnected) continue;
 				if(player == PlayerControl.LocalPlayer || player.PlayerId == PlayerControl.LocalPlayer.PlayerId) continue;
 				if(!real.TryGetValue(player.PlayerId, out PlayerControl realBody) || realBody != player) continue;
 
@@ -65,7 +68,7 @@ namespace HydraMenu.modules.esp
 				if(line == null) continue;
 				seen.Add(player.PlayerId);
 
-				bool impostor = player.Data.Role != null && player.Data.Role.IsImpostor;
+				bool impostor = EspColors.IsImpostor(player);
 				Color c = impostor ? ImpostorColor : CrewColor;
 				Color color = new Color(c.r, c.g, c.b, alpha);
 				line.startColor = color;
