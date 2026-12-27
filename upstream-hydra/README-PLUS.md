@@ -21,6 +21,26 @@ On success, copy `src/bin/Release/net6.0/HydraMenu.dll` into `BepInEx/plugins` o
 
 **Verification status:** not compiled in the environment this copy was produced in (no .NET SDK there, NuGet feeds unreachable). Not tested in any game version (no Among Us install); compatibility and in-game behaviour are unknown. Run the build above first, then note your exact game version and check ESP in a private lobby across meetings, deaths, disconnects, camera and resolution changes. If something breaks, re-evaluate with the BepInEx log and the exact game version.
 
+## V2 start (build 3.0): the radar shows the real ship, plus a Target HUD
+
+First pillar of the V2 line: real map geometry and a proximity panel, both client-side only
+(nothing is sent to the server, so they are kick safe).
+
+- **Radar V2 - real ship map.** `modules/esp/ShipMap.cs` reads the room rectangles from the live `ShipStatus` and `MapView.cs` projects world coordinates onto the panel, so the radar now draws Skeld / Mira / Polus / Airship / Fungle as a map of rooms instead of a blank circle. Works on modded maps too, because nothing is baked into a texture. All game members are read through reflection (`FastRooms` / `AllRooms` / `roomArea`), so a renamed member can never break the build - worst case the radar falls back to the old range circle.
+  - "Whole map" mode: absolute positions for every player and dead body, own position as a white dot, room count in the footer.
+  - Right-click teleport now uses the inverse projection, so the click lands exactly where you pointed (and still snaps to a nearby room/vent position to avoid teleporting into a wall).
+  - "Follow me" mode keeps the old range circle with the crosshair and `range Nu` footer.
+  - Optional names next to the dots, panel size up to 500 px.
+- **Replay V2.** The replay panel draws the same map behind the trails and projects every recorded point onto it, so trails now line up with the rooms instead of a per-frame bounding box.
+- **Target HUD (new module).** Top-left panel with the closest players, closest first: body colour, streamer-safe name, distance, level, role, optional platform and friend code, `[DEAD]` marker. Rows, range and font size are configurable on the ESP tab, and it has its own keybind.
+- Version `3.0.0.0`, Menu tab line `HydraPlusPlus 1.7 · … · build 3.0 · V2`.
+
+### V2 roadmap (next pillars)
+1. Player intelligence: persistent history of everyone you meet (name, friend code, PUID, level, platform, notes, watchlist alerts when they join).
+2. Meeting intelligence: a "who voted for whom" table and the chat archive while the meeting runs.
+3. HUD V2: watermark, keybind cheat sheet, FPS graph and a compact session panel.
+4. Host gamemode presets (Juggernaut / Shift & Seek / Zombies) with April Fools body types.
+
 ## Newest update: menu shows 1.7 again + five real bugs
 
 - **Menu version:** the window header has always said `HydraPlusPlus 1.7 by bilo baba`, but the Menu tab printed the plugin version instead (`2.10`), which made it look like the wrong build. The tab now reads `HydraPlusPlus 1.7 · N modules · K keybind(s) · build 2.11`, so the 1.7 title is back and the build tag still tells you a freshly compiled DLL is loaded.

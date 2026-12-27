@@ -188,6 +188,7 @@ namespace HydraMenu.ui
 			Add("seeroles", "See roles", "ESP", KeyCode.None, ModuleManager.seeRoles);
 			Add("fps", "FPS counter", "ESP", KeyCode.None, ModuleManager.showFps);
 			Add("extrahud", "Extra HUD", "ESP", KeyCode.None, ModuleManager.extraHud);
+			Add("targethud", "Target HUD", "ESP", KeyCode.None, ModuleManager.targetHud);
 
 			// Self / movement
 			Add("noclip", "No clip", "Self", KeyCode.None, ModuleManager.noClip);
