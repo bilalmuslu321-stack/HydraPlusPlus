@@ -129,29 +129,59 @@ namespace HydraMenu.modules.esp
 				float y = 12f;
 				Rect panel = new Rect(x, y, size, size);
 
-				// Bounds of everything still recorded, padded so trails never touch the edge
-				Vector2 min = new Vector2(float.MaxValue, float.MaxValue);
-				Vector2 max = new Vector2(float.MinValue, float.MinValue);
+				// V2: prefer the real ship map behind the trails; the map projection replaces the
+				// per-frame "fit everything that is recorded" box below
+				Rect inner = new Rect(panel.x, panel.y + 16f, panel.width, panel.height - 16f);
 
-				foreach(KeyValuePair<byte, Track> entry in tracks)
+				try
 				{
-					foreach(Vector2 point in entry.Value.points)
-					{
-						if(!Finite(point)) continue;
+					ShipMap.Ensure(ShipStatus.Instance);
+				}
+				catch { }
 
-						min = Vector2.Min(min, point);
-						max = Vector2.Max(max, point);
-					}
+				MapProjection projection = new MapProjection();
+				bool mapMode = false;
+
+				if(ShipMap.Available)
+				{
+					projection = MapProjection.Create(inner, ShipMap.WorldBounds);
+					mapMode = projection.Valid;
 				}
 
-				if(min.x > max.x || min.y > max.y) return;
+				float extent = 1f;
+				Vector2 middle = Vector2.zero;
 
-				Vector2 span = max - min;
-				float extent = Mathf.Max(6f, Mathf.Max(span.x, span.y) + 2f);
-				Vector2 middle = (min + max) * 0.5f;
+				if(!mapMode)
+				{
+					// Bounds of everything still recorded, padded so trails never touch the edge
+					Vector2 min = new Vector2(float.MaxValue, float.MaxValue);
+					Vector2 max = new Vector2(float.MinValue, float.MinValue);
+
+					foreach(KeyValuePair<byte, Track> entry in tracks)
+					{
+						foreach(Vector2 point in entry.Value.points)
+						{
+							if(!Finite(point)) continue;
+
+							min = Vector2.Min(min, point);
+							max = Vector2.Max(max, point);
+						}
+					}
+
+					if(min.x > max.x || min.y > max.y) return;
+
+					Vector2 span = max - min;
+					extent = Mathf.Max(6f, Mathf.Max(span.x, span.y) + 2f);
+					middle = (min + max) * 0.5f;
+				}
 
 				OverlayDraw.Fill(panel, new Color(0.04f, 0.05f, 0.08f, 0.55f));
 				OverlayDraw.Outline(panel, new Color(0.5f, 0.5f, 0.5f, 0.6f), 1f);
+
+				if(mapMode)
+				{
+					MapView.Draw(inner, new Color(0.16f, 0.18f, 0.24f, 0.85f), new Color(0.45f, 0.5f, 0.6f, 0.5f));
+				}
 
 				if(titleStyle == null)
 				{
@@ -166,8 +196,8 @@ namespace HydraMenu.modules.esp
 				titleStyle.normal.textColor = new Color(0.85f, 0.85f, 0.85f, 0.95f);
 				GUI.Label(new Rect(panel.x, panel.y + 2f, panel.width, 16f), $"Replay ({Seconds}s)", titleStyle);
 
-				float radius = panel.width * 0.5f - 8f;
-				Vector2 center = new Vector2(panel.x + panel.width * 0.5f, panel.y + panel.height * 0.5f);
+				float radius = inner.width * 0.5f - 8f;
+				Vector2 center = new Vector2(inner.x + inner.width * 0.5f, inner.y + inner.height * 0.5f);
 
 				foreach(KeyValuePair<byte, Track> entry in tracks)
 				{
@@ -178,8 +208,8 @@ namespace HydraMenu.modules.esp
 
 					for(int i = 1; i < track.points.Count; i++)
 					{
-						Vector2 from = ToPanel(track.points[i - 1], center, radius, extent, middle);
-						Vector2 to = ToPanel(track.points[i], center, radius, extent, middle);
+						Vector2 from = mapMode ? projection.WorldToScreen(track.points[i - 1]) : ToPanel(track.points[i - 1], center, radius, extent, middle);
+						Vector2 to = mapMode ? projection.WorldToScreen(track.points[i]) : ToPanel(track.points[i], center, radius, extent, middle);
 
 						// Older samples fade out, so the newest part of the trail is the brightest
 						float age = 1f - (float)i / track.points.Count;
@@ -189,7 +219,7 @@ namespace HydraMenu.modules.esp
 						OverlayDraw.Line(from, to, color, track.dead ? 1f : 1.5f);
 					}
 
-					Vector2 head = ToPanel(track.points[track.points.Count - 1], center, radius, extent, middle);
+					Vector2 head = mapMode ? projection.WorldToScreen(track.points[track.points.Count - 1]) : ToPanel(track.points[track.points.Count - 1], center, radius, extent, middle);
 					Color headColor = track.color;
 					headColor.a = 1f;
 

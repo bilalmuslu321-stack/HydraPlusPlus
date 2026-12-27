@@ -5,13 +5,18 @@ using UnityEngine;
 
 namespace HydraMenu.modules.esp
 {
-	// Player Radar: bottom-left HUD panel showing the local player at the centre and every other
-	// player as a dot at their relative world position (dead bodies in yellow).
+	// Player Radar: bottom-left HUD panel with two modes.
+	//
+	//  - Whole map (default): the room rectangles of the live ship are drawn from ShipMap and
+	//    every player/dead body is placed with an absolute world -> panel projection, so you see
+	//    the real map instead of a blank circle (V2).
+	//  - Follow (Whole map off): the old range view - local player in the centre, everybody
+	//    clamped to the range circle.
 	//
 	// Interactive parts (from SickoMenu/Malum radar):
-	//  - right-click inside the panel teleports the local player to that spot on the map,
-	//  - the panel can be dragged with the left mouse button when Position locked is off,
-	//  - the border can be switched off, and players can be drawn as role icons instead of dots.
+	//  - right-click inside the panel teleports the local player to that spot (in map mode the
+	//    click is converted through the same projection, so it lands where you clicked),
+	//  - the panel can be dragged with the left mouse button when Position locked is off.
 	//
 	// Input is read in OnUpdate through Input.* instead of IMGUI events: the overlay is drawn on
 	// the Repaint pass only, so IMGUI would never deliver the MouseDown to it.
@@ -24,7 +29,7 @@ namespace HydraMenu.modules.esp
 			get { return ModuleManager.playerRadar; }
 		}
 
-		public int Size { get; set; } = 160;
+		public int Size { get; set; } = 220;
 		public float Range { get; set; } = 40f;
 		public bool ShowBodies { get; set; } = true;
 
@@ -38,17 +43,48 @@ namespace HydraMenu.modules.esp
 		public bool RightClickTeleport { get; set; } = true;
 		public bool HideDuringMeetings { get; set; } = true;
 
+		// V2: real map rendering
+		public bool ShowMap { get; set; } = true;
+		public bool WholeMap { get; set; } = true;
+		public bool ShowNames { get; set; } = false;
+
 		private GUIStyle dotStyle;
 		private GUIStyle titleStyle;
+		private GUIStyle nameStyle;
 		private bool dragging;
 
 		private Rect PanelRect()
 		{
-			float size = Mathf.Clamp(Size, 60, 400);
+			float size = Mathf.Clamp(Size, 60, 500);
 			float x = Mathf.Clamp(OffsetX, 0, Mathf.Max(0, Screen.width - size));
 			float y = Mathf.Clamp(Screen.height - size - OffsetY, 0f, Mathf.Max(0f, Screen.height - size));
 
 			return new Rect(x, y, size, size);
+		}
+
+		// True when the panel is showing the whole map (and the projection is usable)
+		private bool MapMode(Rect panel, out MapProjection projection)
+		{
+			projection = new MapProjection();
+
+			if(!ShowMap || !WholeMap) return false;
+
+			try
+			{
+				ShipMap.Ensure(ShipStatus.Instance);
+
+				if(!ShipMap.Available) return false;
+
+				projection = MapView.Projection(panel);
+
+				return projection.Valid;
+			}
+			catch
+			{
+				projection = new MapProjection();
+
+				return false;
+			}
 		}
 
 		public void OnUpdate()
@@ -91,30 +127,43 @@ namespace HydraMenu.modules.esp
 				if(!RightClickTeleport) return;
 				if(!Input.GetMouseButtonDown(1) || !panel.Contains(mouse)) return;
 
-				float size = panel.width;
-				float radius = size * 0.5f - 8f;
-				if(radius <= 1f) return;
-
-				Vector2 center = new Vector2(panel.x + size * 0.5f, panel.y + size * 0.5f);
-
-				// Mouse offset inside the panel, in panel radii (-1..1). IMGUI Y grows downwards.
-				Vector2 direction = (mouse - center) / radius;
-				if(direction.magnitude > 1f) direction = direction.magnitude > 0f ? direction.normalized : Vector2.zero;
-
-				// Dot mapping in RenderEsp is  dot = center + (worldDelta / range) * radius
-				// with the Y axis flipped (world Y up, screen Y down). Inverting it means the
-				// screen Y offset has to be negated again here - without the minus, every click
-				// landed mirrored around the local player, which is the "it goes somewhere random"
-				// bug this fixes.
-				float range = Mathf.Max(5f, Range);
-				Vector2 worldDelta = new Vector2(direction.x, -direction.y) * range;
-
 				Vector3 localPosition = PlayerControl.LocalPlayer.transform.position;
-				Vector2 target = new Vector2(localPosition.x + worldDelta.x, localPosition.y + worldDelta.y);
+
+				MapProjection projection;
+				bool mapMode = MapMode(panel, out projection);
+
+				Vector2 target;
+
+				if(mapMode)
+				{
+					// The click is inside the drawn map, so the inverse projection lands exactly
+					// on the spot the user pointed at
+					target = projection.ScreenToWorld(mouse);
+				}
+				else
+				{
+					float size = panel.width;
+					float radius = size * 0.5f - 8f;
+					if(radius <= 1f) return;
+
+					Vector2 center = new Vector2(panel.x + size * 0.5f, panel.y + size * 0.5f);
+
+					// Mouse offset inside the panel, in panel radii (-1..1). IMGUI Y grows downwards.
+					Vector2 direction = (mouse - center) / radius;
+					if(direction.magnitude > 1f) direction = direction.magnitude > 0f ? direction.normalized : Vector2.zero;
+
+					// Dot mapping in RenderEsp is  dot = center + (worldDelta / range) * radius
+					// with the Y axis flipped (world Y up, screen Y down). Inverting it means the
+					// screen Y offset has to be negated again here.
+					float range = Mathf.Max(5f, Range);
+					Vector2 worldDelta = new Vector2(direction.x, -direction.y) * range;
+
+					target = new Vector2(localPosition.x + worldDelta.x, localPosition.y + worldDelta.y);
+				}
 
 				// Landing inside a wall teleports you into geometry the game then pushes you out of.
 				// Snap to a known room/vent position when one is close enough to the click.
-				Vector2 snapped = NearestTeleportLocation(target, 3f);
+				Vector2 snapped = NearestTeleportLocation(target, mapMode ? 4f : 3f);
 				Teleporter.TeleportTo(new Vector3(snapped.x, snapped.y, localPosition.z));
 			}
 			catch { }
@@ -174,6 +223,12 @@ namespace HydraMenu.modules.esp
 						richText = false
 					};
 					titleStyle.normal.textColor = new Color(0.8f, 0.8f, 0.8f, 0.9f);
+					nameStyle = new GUIStyle(GUI.skin.label)
+					{
+						alignment = TextAnchor.MiddleCenter,
+						fontSize = Mathf.Max(8, (int)size / 22),
+						richText = false
+					};
 				}
 
 				if(ShowBorder)
@@ -185,6 +240,14 @@ namespace HydraMenu.modules.esp
 					OverlayDraw.Fill(panel, new Color(0.05f, 0.05f, 0.08f, 0.35f));
 				}
 
+				MapProjection projection;
+				bool mapMode = MapMode(panel, out projection);
+
+				if(mapMode)
+				{
+					MapView.Draw(panel, new Color(0.16f, 0.18f, 0.24f, 0.85f), new Color(0.45f, 0.5f, 0.6f, 0.55f));
+				}
+
 				GUI.Label(new Rect(panel.x, panel.y + 2f, size, 16f), $"{Utilities.GetCurrentMap()}", titleStyle);
 
 				Vector2 center = new Vector2(panel.x + size * 0.5f, panel.y + size * 0.5f);
@@ -192,16 +255,28 @@ namespace HydraMenu.modules.esp
 				float range = Mathf.Max(5f, Range);
 				Vector2 localPos = new Vector2(local.transform.position.x, local.transform.position.y);
 
-				// Crosshair under the dots so the centre of the panel is readable at a glance
-				OverlayDraw.Fill(new Rect(center.x - 4f, center.y - 1f, 8f, 2f), new Color(1f, 1f, 1f, 0.35f));
-				OverlayDraw.Fill(new Rect(center.x - 1f, center.y - 4f, 2f, 8f), new Color(1f, 1f, 1f, 0.35f));
+				if(mapMode)
+				{
+					// Own position marker + footer that tells the user the panel is not a range view
+					DrawDot(projection.WorldToScreen(localPos), Color.white, "●");
 
-				// Range footer: tells the user what the panel edge means before they right-click
-				titleStyle.alignment = TextAnchor.LowerCenter;
-				GUI.Label(new Rect(panel.x, panel.y + panel.height - 16f, size, 14f), $"range {range:F0}u", titleStyle);
-				titleStyle.alignment = TextAnchor.UpperCenter;
+					titleStyle.alignment = TextAnchor.LowerCenter;
+					GUI.Label(new Rect(panel.x, panel.y + panel.height - 16f, size, 14f), $"map · {ShipMap.Rooms.Count} rooms", titleStyle);
+					titleStyle.alignment = TextAnchor.UpperCenter;
+				}
+				else
+				{
+					// Crosshair under the dots so the centre of the panel is readable at a glance
+					OverlayDraw.Fill(new Rect(center.x - 4f, center.y - 1f, 8f, 2f), new Color(1f, 1f, 1f, 0.35f));
+					OverlayDraw.Fill(new Rect(center.x - 1f, center.y - 4f, 2f, 8f), new Color(1f, 1f, 1f, 0.35f));
 
-				DrawDot(center, Color.white, "●");
+					// Range footer: tells the user what the panel edge means before they right-click
+					titleStyle.alignment = TextAnchor.LowerCenter;
+					GUI.Label(new Rect(panel.x, panel.y + panel.height - 16f, size, 14f), $"range {range:F0}u", titleStyle);
+					titleStyle.alignment = TextAnchor.UpperCenter;
+
+					DrawDot(center, Color.white, "●");
+				}
 
 				int count = Mathf.Min(PlayerControl.AllPlayerControls.Count, 64);
 
@@ -215,12 +290,11 @@ namespace HydraMenu.modules.esp
 
 						if(player == null || player == local || player.Data == null || player.Data.Disconnected) continue;
 
-						Vector2 relative = new Vector2(player.transform.position.x - localPos.x, player.transform.position.y - localPos.y);
-						Vector2 scaled = new Vector2(relative.x / range * radius, relative.y / range * radius);
-						if(scaled.magnitude > radius) scaled = scaled.normalized * radius;
+						Vector2 dotPos = DotPosition(
+							new Vector2(player.transform.position.x, player.transform.position.y),
+							mapMode, projection, center, radius, range, localPos);
 
-						// World Y up maps to screen Y down in IMGUI
-						Vector2 dotPos = new Vector2(center.x + scaled.x, center.y - scaled.y);
+						if(mapMode && !panel.Contains(dotPos)) continue;
 
 						Color color;
 						string symbol;
@@ -242,6 +316,12 @@ namespace HydraMenu.modules.esp
 						}
 
 						DrawDot(dotPos, color, symbol);
+
+						if(ShowNames)
+						{
+							nameStyle.normal.textColor = color;
+							GUI.Label(new Rect(dotPos.x - 40f, dotPos.y + 7f, 80f, 12f), StreamerMode.Name(player), nameStyle);
+						}
 					}
 					catch { }
 				}
@@ -257,17 +337,32 @@ namespace HydraMenu.modules.esp
 							DeadBody deadBody = bodyObject.GetComponent<DeadBody>();
 							if(deadBody == null) continue;
 
-							Vector2 relative = new Vector2(deadBody.transform.position.x - localPos.x, deadBody.transform.position.y - localPos.y);
-							Vector2 scaled = new Vector2(relative.x / range * radius, relative.y / range * radius);
-							if(scaled.magnitude > radius) scaled = scaled.normalized * radius;
+							Vector2 dotPos = DotPosition(
+								new Vector2(deadBody.transform.position.x, deadBody.transform.position.y),
+								mapMode, projection, center, radius, range, localPos);
 
-							DrawDot(new Vector2(center.x + scaled.x, center.y - scaled.y), Color.yellow, ShowIcons ? "✚" : "●");
+							if(mapMode && !panel.Contains(dotPos)) continue;
+
+							DrawDot(dotPos, Color.yellow, ShowIcons ? "✚" : "●");
 						}
 						catch { }
 					}
 				}
 			}
 			catch { }
+		}
+
+		// Absolute projection in map mode, range circle in follow mode
+		private static Vector2 DotPosition(Vector2 world, bool mapMode, MapProjection projection, Vector2 center, float radius, float range, Vector2 localPos)
+		{
+			if(mapMode) return projection.WorldToScreen(world);
+
+			Vector2 relative = new Vector2(world.x - localPos.x, world.y - localPos.y);
+			Vector2 scaled = new Vector2(relative.x / range * radius, relative.y / range * radius);
+			if(scaled.magnitude > radius) scaled = scaled.normalized * radius;
+
+			// World Y up maps to screen Y down in IMGUI
+			return new Vector2(center.x + scaled.x, center.y - scaled.y);
 		}
 
 		private void DrawDot(Vector2 position, Color color, string symbol)

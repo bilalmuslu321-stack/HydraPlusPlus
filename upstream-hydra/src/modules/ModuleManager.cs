@@ -213,6 +213,7 @@ namespace HydraMenu.modules
 		public static ShowFriendCode showFriendCode = new ShowFriendCode();
 		public static ShowPing showPing = new ShowPing();
 		public static TaskArrows taskArrows = new TaskArrows();
+		public static TargetHud targetHud = new TargetHud();
 		public static VentEsp ventEsp = new VentEsp();
 		public static VisionRangeEsp visionRangeEsp = new VisionRangeEsp();
 
@@ -418,6 +419,7 @@ namespace HydraMenu.modules
 				showFriendCode,
 				showPing,
 				taskArrows,
+				targetHud,
 				ventEsp,
 				visionRangeEsp,
 

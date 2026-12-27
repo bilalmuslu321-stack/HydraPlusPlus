@@ -38,6 +38,9 @@ namespace HydraMenu.ui.sections
 			ModuleManager.playerRadar.ShowIcons = GUILayout.Toggle(ModuleManager.playerRadar.ShowIcons, "  Role icons instead of dots");
 			ModuleManager.playerRadar.HideDuringMeetings = GUILayout.Toggle(ModuleManager.playerRadar.HideDuringMeetings, "  Hide during meetings");
 			ModuleManager.playerRadar.ShowBodies = GUILayout.Toggle(ModuleManager.playerRadar.ShowBodies, "  Show dead bodies");
+			ModuleManager.playerRadar.ShowMap = GUILayout.Toggle(ModuleManager.playerRadar.ShowMap, "  Draw the real ship map");
+			ModuleManager.playerRadar.WholeMap = GUILayout.Toggle(ModuleManager.playerRadar.WholeMap, "  Whole map (off = follow me circle)");
+			ModuleManager.playerRadar.ShowNames = GUILayout.Toggle(ModuleManager.playerRadar.ShowNames, "  Show names next to dots");
 			GUILayout.Label($"  Size: {ModuleManager.playerRadar.Size}px, range: {ModuleManager.playerRadar.Range:F0}u");
 			ModuleManager.playerRadar.Size = Mathf.RoundToInt(GUILayout.HorizontalSlider(ModuleManager.playerRadar.Size, 60, 400));
 			ModuleManager.playerRadar.Range = Mathf.Round(GUILayout.HorizontalSlider(ModuleManager.playerRadar.Range, 10f, 120f));
@@ -46,6 +49,20 @@ namespace HydraMenu.ui.sections
 				ModuleManager.playerRadar.OffsetX = 12;
 				ModuleManager.playerRadar.OffsetY = 12;
 			}
+
+			GUILayout.Space(5);
+			GUILayout.Label("Target HUD (closest players):");
+			Controls.FeatureToggle(ModuleManager.targetHud, "Target HUD (top-left panel)");
+			ModuleManager.targetHud.ShowLevel = GUILayout.Toggle(ModuleManager.targetHud.ShowLevel, "  Show level");
+			ModuleManager.targetHud.ShowRole = GUILayout.Toggle(ModuleManager.targetHud.ShowRole, "  Show role");
+			ModuleManager.targetHud.ShowPlatform = GUILayout.Toggle(ModuleManager.targetHud.ShowPlatform, "  Show platform");
+			ModuleManager.targetHud.ShowFriendCode = GUILayout.Toggle(ModuleManager.targetHud.ShowFriendCode, "  Show friend code");
+			ModuleManager.targetHud.ShowDead = GUILayout.Toggle(ModuleManager.targetHud.ShowDead, "  Mark dead players");
+			ModuleManager.targetHud.HideDuringMeetings = GUILayout.Toggle(ModuleManager.targetHud.HideDuringMeetings, "  Hide during meetings");
+			GUILayout.Label($"  Rows: {ModuleManager.targetHud.MaxRows}, range: {ModuleManager.targetHud.MaxDistance:F0}u, font: {ModuleManager.targetHud.FontSize}");
+			ModuleManager.targetHud.MaxRows = Mathf.RoundToInt(GUILayout.HorizontalSlider(ModuleManager.targetHud.MaxRows, 1, 12));
+			ModuleManager.targetHud.MaxDistance = Mathf.Round(GUILayout.HorizontalSlider(ModuleManager.targetHud.MaxDistance, 5f, 60f));
+			ModuleManager.targetHud.FontSize = Mathf.RoundToInt(GUILayout.HorizontalSlider(ModuleManager.targetHud.FontSize, 9, 22));
 
 			GUILayout.Space(5);
 			GUILayout.Label("Replay:");

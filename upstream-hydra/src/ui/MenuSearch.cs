@@ -69,6 +69,8 @@ namespace HydraMenu.ui
 			new Entry { Tab = "ESP", Feature = "Player ESP / radar", Keywords = "esp box radar tracer outline see players wallhack" },
 			new Entry { Tab = "ESP", Feature = "Show FPS", Keywords = "fps counter overlay performance" },
 			new Entry { Tab = "ESP", Feature = "Vents / tasks ESP", Keywords = "vent task console esp marker" },
+			new Entry { Tab = "ESP", Feature = "Radar map (real ship)", Keywords = "radar map ship rooms whole map follow teleport waypoint" },
+			new Entry { Tab = "ESP", Feature = "Target HUD (nearby players)", Keywords = "target hud nearby closest proximity level platform friend code distance" },
 
 			new Entry { Tab = "Chat", Feature = "Chat tools / record chat", Keywords = "chat message whisper record log color" },
 
