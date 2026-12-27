@@ -21,6 +21,44 @@ On success, copy `src/bin/Release/net6.0/HydraMenu.dll` into `BepInEx/plugins` o
 
 **Verification status:** not compiled in the environment this copy was produced in (no .NET SDK there, NuGet feeds unreachable). Not tested in any game version (no Among Us install); compatibility and in-game behaviour are unknown. Run the build above first, then note your exact game version and check ESP in a private lobby across meetings, deaths, disconnects, camera and resolution changes. If something breaks, re-evaluate with the BepInEx log and the exact game version.
 
+## V2 (build 3.1): script console + the three Hydralum v2.2.7 features
+
+### Script console (new "Script" tab)
+Hydralum ships its scripting as a **separate build** that compiles real C# at runtime, which only works because the Roslyn assemblies are packed inside it. You asked for the same thing *inside the mod with no extra DLL*, so this is an interpreted mini-language that lives in `HydraPlusPlus.dll` and drives the same actions the buttons use:
+
+```
+# yorum satiri
+print "merhaba"
+note "toast"
+say "chat mesaji"
+wait 1.5
+let n = 3
+kill host
+kill all
+tp nearest
+tpall
+fix
+sabo
+repeat 3 { say "gg" wait 1 }
+for p in players { if p.impostor { print p.name } }
+repeat 300 { if local.dead { fix } wait 2 }
+```
+- Values: `local`/`me`, `host`, `all`, `players`, `players.count`, `nearest`, `find("name")`, `player(3)`, `p.name/id/level/dead/impostor/role/color/x/y/distance/host/local`, `count(players)`, `min/max/abs/floor/round/random/time`.
+- `{ }` blocks, `#` comments, `if/else`, `repeat N`, `for x in players`, arithmetic and comparisons.
+- Runs one step per frame (`ScriptRuntime.Tick` from `MainUI.Update`), so `wait` never freezes the game and a runaway loop can only use its 4000-statement budget per frame instead of locking the round.
+- Editor lives in the tab: snippet buttons (kill host, teleport to host, list impostors, repair while dead, ...), one-line-at-a-time editing (the game's own text field is stripped, so it reuses the mod's `TextInput`), output log, and save/load to `BepInEx/config/Hydra/Scripts/*.txt`.
+
+### Kill Host (Hydralum v2.2.7)
+Troll tab -> **Kill Host (force host out)**, console `killhost`. The vent-boot kick never works on the host (the host may send BootFromVent itself), so the host is flooded with packed `CheckShapeshift` requests until it trips its own shapeshift rate limit and the backend removes it. The RPCs are sent `GameDataTo` the host only, so nobody else is touched. Requires a server-authoritative lobby, exactly like Hydralum.
+
+### Fix sabotages while dead (Hydralum v2.2.7)
+Sabotage tab -> **Fix sabotages while dead (ghost repair)**, default keybind available in the Keys tab. Vanilla marks the sabotage panels "ignore ghosts", but a client may still send the repair updates a panel would send - so while you are a ghost the mod repairs every active sabotage (reactor, O2, comms, lights) on a configurable delay. `Only while dead` keeps it out of the way when alive, and the existing auto-fix module is untouched.
+
+### Custom O2 code (Hydralum v2.2.7)
+Sabotage tab -> **Custom O2 code** (console: `o2 12345`). Every client generates the code on the O2 note itself and checks the typed digits against its own copy, so changing it only changes what *you* see - both O2 keypads show the same number. Implemented as a `KeypadGame.Begin` prefix that rewrites `NoOxyTask.targetNumber`; the patch is installed by hand and wrapped in `try/catch`, so if a future game build renames that method only this module stays off instead of taking the mod's whole patch pass down.
+
+Build line: `HydraPlusPlus 1.7 · … · build 3.1 · V2`.
+
 ## V2 start (build 3.0): the radar shows the real ship, plus a Target HUD
 
 First pillar of the V2 line: real map geometry and a proximity panel, both client-side only

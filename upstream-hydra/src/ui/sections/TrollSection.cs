@@ -95,6 +95,11 @@ namespace HydraMenu.ui.sections
 				VotekickAll();
 			}
 
+			if(GUILayout.Button("Kill Host (force host out)"))
+			{
+				HostKiller.KillHost();
+			}
+
 			if(GUILayout.Button("Kick All Players"))
 			{
 				foreach(PlayerControl player in PlayerControl.AllPlayerControls)

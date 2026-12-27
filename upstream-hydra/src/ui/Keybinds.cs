@@ -223,6 +223,7 @@ namespace HydraMenu.ui
 				Hydra.notifications.Send("Keybind", "All sabotages repaired.", 4);
 			});
 			Add("autofix", "Auto fix sabotages", "Host", KeyCode.None, ModuleManager.autoFixSabotages);
+			Add("ghostrepair", "Fix sabotages while dead", "Host", KeyCode.None, ModuleManager.ghostRepair);
 			Add("skipmeeting", "Skip meeting", "Host", KeyCode.None, ModuleManager.skipMeeting);
 			Add("blocklow", "Block low levels", "Host", KeyCode.None, ModuleManager.blockLowLevels);
 

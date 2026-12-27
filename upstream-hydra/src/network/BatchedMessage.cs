@@ -628,6 +628,21 @@ namespace HydraMenu.network
 			msgCount++;
 		}
 
+		// Queues a CheckShapeshift request (the client->host "may I shapeshift?" RPC). Never applied
+		// locally: it is only ever sent GameDataTo another client (used by Kill Host to flood the
+		// host so it trips its own shapeshift rate limit).
+		public void QueueCheckShapeshift(PlayerControl source, PlayerControl target, bool shouldAnimate)
+		{
+			writer.StartMessage((byte)GameDataTypes.RpcFlag);
+			writer.WritePacked(source.NetId);
+			writer.Write((byte)RpcCalls.CheckShapeshift);
+			writer.WriteNetObject(target);
+			writer.Write(shouldAnimate);
+			writer.EndMessage();
+
+			msgCount++;
+		}
+
 		public void QueueProtectPlayer(PlayerControl source, PlayerControl target)
 		{
 			QueueProtectPlayer(source, target, source.Data.DefaultOutfit.ColorId);

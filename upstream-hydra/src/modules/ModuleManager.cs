@@ -212,6 +212,8 @@ namespace HydraMenu.modules
 		public static ShowFps showFps = new ShowFps();
 		public static ShowFriendCode showFriendCode = new ShowFriendCode();
 		public static ShowPing showPing = new ShowPing();
+		public static GhostRepair ghostRepair = new GhostRepair();
+		public static CustomO2Code customO2Code = new CustomO2Code();
 		public static TaskArrows taskArrows = new TaskArrows();
 		public static TargetHud targetHud = new TargetHud();
 		public static VentEsp ventEsp = new VentEsp();
@@ -419,6 +421,8 @@ namespace HydraMenu.modules
 				showFriendCode,
 				showPing,
 				taskArrows,
+				ghostRepair,
+				customO2Code,
 				targetHud,
 				ventEsp,
 				visionRangeEsp,

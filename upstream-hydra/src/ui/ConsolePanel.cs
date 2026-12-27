@@ -1,4 +1,5 @@
 using HydraMenu.modules;
+using HydraMenu.modules.troll;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -170,6 +171,8 @@ namespace HydraMenu.ui
 						Write("vent <index> / vents - teleport to a vent, list the vents");
 						Write("repair - repair every sabotage");
 						Write("sabotage - fire every sabotage (host only)");
+						Write("killhost - force the current host out (server-authoritative lobbies)");
+						Write("o2 <0-99999> - custom O2 keypad code (only you see it)");
 						Write("panic - turn every module off");
 						Write("lang <index> - switch the menu language");
 						Write("fps <30-999> - FPS unlocker target");
@@ -222,6 +225,25 @@ namespace HydraMenu.ui
 						Sabotage.SabotageAll();
 						Write("Fired every sabotage.");
 						break;
+
+					case "killhost":
+						HostKiller.KillHost();
+						break;
+
+					case "o2":
+					{
+						int code;
+
+						if(tokens.Length < 2 || !int.TryParse(tokens[1], out code))
+						{
+							Write($"O2 code is {ModuleManager.customO2Code.Code:D5}. Usage: o2 <0-99999>");
+							break;
+						}
+
+						ModuleManager.customO2Code.Code = Mathf.Clamp(code, 0, 99999);
+						Write($"O2 code set to {ModuleManager.customO2Code.Code:D5}. Turn on Sabotage -> Custom O2 code to use it.");
+						break;
+					}
 
 					case "panic":
 						foreach(Module module in Hydra.modules.moduleList) module.Enabled = false;
