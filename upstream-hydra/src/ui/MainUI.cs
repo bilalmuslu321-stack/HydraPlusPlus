@@ -51,7 +51,7 @@ namespace HydraMenu.ui
 		}
 
 		// UI Section Pane
-		private readonly Section[] sections = { new GeneralSection(), new MusicSection(), new SelfSection(), new TrollSection(), new SabotageSection(), new HostSection(), new RolesSection(), new PlayersSection(), new MovementSection(), new VisualSection(), new ProtectionsSection(), new AnticheatSection(), new SpooferSection(), new EspSection(), new ChatSection(), new LoggingSection(), new KeysSection(), new MenuSection(), new SecretSection() };
+		private readonly Section[] sections = { new GeneralSection(), new MusicSection(), new SelfSection(), new TrollSection(), new SabotageSection(), new HostSection(), new RolesSection(), new PlayersSection(), new MovementSection(), new VisualSection(), new ProtectionsSection(), new AnticheatSection(), new SpooferSection(), new EspSection(), new ChatSection(), new LoggingSection(), new KeysSection(), new ScriptSection(), new MenuSection(), new SecretSection() };
 		public byte activeTab = 0;
 
 		// Running slot of the next visible tab, so hidden tabs never leave a gap and the list
@@ -90,6 +90,9 @@ namespace HydraMenu.ui
 			// Bindings and the console run on their own key polling, so they keep working while
 			// the menu is closed and while no GUI event is being pumped
 			Keybinds.Update();
+
+			// Script console: runs one step per frame, so `wait` never freezes the game
+			HydraMenu.scripting.ScriptRuntime.Current.Tick();
 
 			Event currentEvent = Event.current;
 			if(currentEvent == null) return;

@@ -80,6 +80,7 @@ namespace HydraMenu.ui
 			new Entry { Tab = "Menu", Feature = "Theme (gradient / RGB)", Keywords = "theme gradient rgb colour accent rainbow animation" },
 			new Entry { Tab = "Menu", Feature = "Notification layout", Keywords = "toast notification position max stack corner" },
 			new Entry { Tab = "Menu", Feature = "Console", Keywords = "console command line terminal fps vent tp" },
+			new Entry { Tab = "Script", Feature = "Script console", Keywords = "script scripting macro code automate loop run" },
 			new Entry { Tab = "ESP", Feature = "Replay panel", Keywords = "replay trail history movement" },
 			new Entry { Tab = "Menu", Feature = "Language", Keywords = "language translation turkish english locale" },
 			new Entry { Tab = "Menu", Feature = "Streamer Mode", Keywords = "streamer stream twitch youtube nickname hide privacy" },

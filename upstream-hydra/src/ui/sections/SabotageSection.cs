@@ -1,4 +1,5 @@
 ﻿using HydraMenu.modules;
+using HydraMenu.modules.sabotage;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -88,6 +89,23 @@ namespace HydraMenu.ui.sections
 			ModuleManager.autoFixSabotages.FixCriticalOnly = GUILayout.Toggle(ModuleManager.autoFixSabotages.FixCriticalOnly, "  Only reactor/oxygen");
 			ModuleManager.autoFixSabotages.UnlockDoors = GUILayout.Toggle(ModuleManager.autoFixSabotages.UnlockDoors, "  Also unlock doors");
 			ModuleManager.autoFixSabotages.Notify = GUILayout.Toggle(ModuleManager.autoFixSabotages.Notify, "  Notify when repairing");
+
+			Controls.FeatureToggle(ModuleManager.ghostRepair, "Fix sabotages while dead (ghost repair)");
+			ModuleManager.ghostRepair.OnlyWhenDead = GUILayout.Toggle(ModuleManager.ghostRepair.OnlyWhenDead, "  Only while dead");
+			ModuleManager.ghostRepair.Notify = GUILayout.Toggle(ModuleManager.ghostRepair.Notify, "  Notify when repairing");
+			GUILayout.Label($"  Delay: {ModuleManager.ghostRepair.Delay:F1}s");
+			ModuleManager.ghostRepair.Delay = Mathf.Round(GUILayout.HorizontalSlider(ModuleManager.ghostRepair.Delay, 0.2f, 5f) * 10f) / 10f;
+
+			GUILayout.Space(5);
+			GUILayout.Label("Custom O2 code (only you see it):");
+			Controls.FeatureToggle(ModuleManager.customO2Code, "Custom O2 code");
+			GUILayout.Label($"  Code: {ModuleManager.customO2Code.Code:D5}");
+			ModuleManager.customO2Code.Code = Mathf.RoundToInt(GUILayout.HorizontalSlider(ModuleManager.customO2Code.Code, 0f, 99999f));
+			GUILayout.BeginHorizontal();
+			if(GUILayout.Button("12345")) ModuleManager.customO2Code.Code = 12345;
+			if(GUILayout.Button("00000")) ModuleManager.customO2Code.Code = 0;
+			if(GUILayout.Button("Random")) CustomO2Code.RandomizeCode();
+			GUILayout.EndHorizontal();
 			Controls.FeatureToggle(ModuleManager.customSabotageTimer, "Custom Sabotage Timer (host)");
 			GUILayout.Label($"  Timer: {ModuleManager.customSabotageTimer.Seconds:F0}s");
 			ModuleManager.customSabotageTimer.Seconds = GUILayout.HorizontalSlider(ModuleManager.customSabotageTimer.Seconds, 5f, 120f);
